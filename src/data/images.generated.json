@@ -44,39 +44,6 @@
     ],
     "fallback": 800
   },
-  "painepesu": {
-    "width": 1400,
-    "height": 1340,
-    "widths": [
-      480,
-      800,
-      1200,
-      1400
-    ],
-    "fallback": 800
-  },
-  "vaahtopesu": {
-    "width": 1600,
-    "height": 1067,
-    "widths": [
-      480,
-      800,
-      1200,
-      1600
-    ],
-    "fallback": 800
-  },
-  "vanne-harja": {
-    "width": 1600,
-    "height": 1067,
-    "widths": [
-      480,
-      800,
-      1200,
-      1600
-    ],
-    "fallback": 800
-  },
   "istuin-puhdistus": {
     "width": 1600,
     "height": 1060,
@@ -151,16 +118,6 @@
       800,
       1200,
       1600
-    ],
-    "fallback": 800
-  },
-  "loskatie": {
-    "width": 1200,
-    "height": 1315,
-    "widths": [
-      480,
-      800,
-      1200
     ],
     "fallback": 800
   }
