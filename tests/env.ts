@@ -22,7 +22,7 @@ export const PRODUCTION_PREVIEW_ENV = {
   BASE_PATH: '/',
   OUT_DIR: '.e2e/production',
   FORM_ENDPOINT: '',
-  RECAPTCHA_SITE_KEY: '',
+  TURNSTILE_SITE_KEY: '',
   ANALYTICS_ID: '',
 }
 export const productionBuild = resolveBuild(PRODUCTION_PREVIEW_ENV)

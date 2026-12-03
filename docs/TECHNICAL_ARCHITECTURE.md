@@ -16,7 +16,7 @@ project files listed in §2.
   and production mode alone activates no service.
 - **Static hosting first.** Every route is prerendered to real HTML for GitHub Pages; the browser
   hydrates it.
-- **Lightweight.** Optional code (reCAPTCHA, Apps Script transport, analytics provider, GSAP) is
+- **Lightweight.** Optional code (Turnstile, Apps Script transport, analytics provider, GSAP) is
   loaded on demand and removed from builds that cannot use it.
 
 ## 2. Ownership of files
@@ -60,8 +60,8 @@ projects install with `npm ci`.
 |---|---|---|---|
 | Public site configuration | `site.config.ts` | name, package, mode, locales, repository, production URL, verified business facts, SEO defaults, selected add-ons | committed + bundled |
 | Build-time resolution | `src/config/build.ts` → `vite.config.ts` `define` | `__SITE_MODE__`, `__SITE_URL__`, base path, CNAME | compile-time constants |
-| Environment variables | `.env` (local, ignored) or GitHub repository **variables** | `SITE_MODE`, `SITE_URL`, `BASE_PATH`, `OUT_DIR`; production-only `FORM_ENDPOINT`, `RECAPTCHA_SITE_KEY`, `ANALYTICS_ID` | public once built |
-| Server-side secrets | the backend only | reCAPTCHA secret + recipient (Apps Script Script properties), booking/payment credentials (booking platform / provider) | never in this repository |
+| Environment variables | `.env` (local, ignored) or GitHub repository **variables** | `SITE_MODE`, `SITE_URL`, `BASE_PATH`, `OUT_DIR`; production-only `FORM_ENDPOINT`, `TURNSTILE_SITE_KEY`, `ANALYTICS_ID` | public once built |
+| Server-side secrets | the backend only | Turnstile secret + recipient (Apps Script Script properties), Cloudflare API token (user environment, never a project), booking/payment credentials (booking platform / provider) | never in this repository |
 
 `resolveBuild(env)` derives: mode (env `SITE_MODE` overrides the config), base path (demo:
 `/<repository>/`; production: the path of `productionUrl`), the absolute site URL (demo:
@@ -177,17 +177,18 @@ exact letter case, `target=_blank` has `rel=noopener`, mode rules).
 | Validation (patterns identical to `Code.js`), visible payload | `core/forms/validate.ts` |
 | `useForm(spec)` – values, errors, focus, honeypot, timing, duplicate-submit guard, props getters | `core/forms/useForm.ts` |
 | `ErrorSummary`, `FieldError`, `FormStatusMessage`, `Honeypot` (unstyled) | `core/forms/components.tsx` |
-| Transports: demo / disabled / Apps Script (lazy) | `core/forms/transport.ts`, `apps-script.ts`, `recaptcha.ts` |
+| Transports: demo / disabled / Apps Script (lazy) | `core/forms/transport.ts`, `apps-script.ts`, `turnstile.ts` |
 | Hermes preset `contactForm(locale)` | `core/forms/presets.ts` |
 
 Behaviour: validation on submit; the error summary (`role="alert"`) receives focus and links to
 the fields; each invalid control gets `aria-invalid` + `aria-describedby`; input is preserved;
 fixing a field clears its error; conditional fields are validated and sent only while shown;
 the submit button is disabled until hydration and while sending; the result
-(`role="status"`) receives focus. `form_start` warms up reCAPTCHA in production.
+(`role="status"`) receives focus. `form_start` loads the invisible Turnstile script in production; the hidden widget
+runs its check on submit and every token is used once.
 
 Delivery: demo → "Demoversio – viestiä ei lähetetty." (nothing leaves the browser);
-production → Apps Script when `FORM_ENDPOINT` and `RECAPTCHA_SITE_KEY` are set (POST
+production → Apps Script when `FORM_ENDPOINT` and `TURNSTILE_SITE_KEY` are set (POST
 `text/plain` JSON with `token`, `website`, `elapsed`, `page`, `form`; only `{ ok: true }` is
 success; timeouts and error codes map to Finnish/English messages), otherwise "not in use".
 
@@ -250,8 +251,15 @@ is designed per customer and must never hide the H1/primary CTA or block interac
   tokens, service-role JWTs, secret-looking assignments, `VITE_*SECRET*`, committed `.env`,
   `.clasprc.json`, key files). Allow-list a public value only with `check-secrets: allow`.
 - Forms: client validation + server re-validation, honeypot, minimum fill time, server-side
-  reCAPTCHA (score, action, hostname), rate limits, HTML-escaped email, spreadsheet formula
-  guard.
+  Turnstile (success, action, hostname – no score), rate limits, HTML-escaped email,
+  spreadsheet formula guard.
+- Privacy notice (`core/privacy`): mandatory route `privacy` (id or translationKey) rendered with
+  `<PrivacyNotice forms={…}>`, linked by `<PrivacyLink>` in every footer. The text is generated
+  from `site.config.ts` (business, privacy) and the build's real form delivery, analytics and
+  embeds, so a demo says the form sends nothing and a live site names Google Apps Script and
+  Cloudflare Turnstile (with the Turnstile Privacy Addendum, required for invisible mode).
+  `verify-deploy` blocks builds without the notice, without the footer links or with a form the
+  notice does not describe.
 - External links use `rel="noopener noreferrer"` (checked). No cookies, storage or third-party
   requests by default (tested). Analytics needs consent; event parameters are sanitised.
 

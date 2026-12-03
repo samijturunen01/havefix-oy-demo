@@ -1,8 +1,8 @@
 /**
  * Runs the real Apps Script backend (Site.js + Code.js) in a Node sandbox with stubbed Google
- * services, so the server-side validation, reCAPTCHA checks, spam limits and email output are
+ * services, so the server-side validation, Turnstile checks, spam limits and email output are
  * verified without deploying anything. Generic: payloads and expectations are derived from the
- * project's own Site.js (fields, reCAPTCHA action, allowed hostnames).
+ * project's own Site.js (fields, Turnstile action, allowed hostnames).
  */
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
@@ -25,15 +25,15 @@ interface SiteField {
 }
 interface SiteSettings {
   formId: string
-  recaptchaAction: string
+  captchaAction: string
   allowedHostnames: string[]
   fields: SiteField[]
 }
 
 const source = `${readFileSync('apps-script/Site.js', 'utf8')}\n${readFileSync('apps-script/Code.js', 'utf8')}`
 
-function loadBackend(options: { verify?: Record<string, unknown>; props?: Record<string, string> } = {}) {
-  const props: Record<string, string> = options.props ?? { RECAPTCHA_SECRET: 'synthetic', TO_EMAIL: 'omistaja@example.com' }
+function loadBackend(options: { verify?: Record<string, unknown> | string; props?: Record<string, string> } = {}) {
+  const props: Record<string, string> = options.props ?? { TURNSTILE_SECRET: 'synthetic', TO_EMAIL: 'omistaja@example.com' }
   const sent: Mail[] = []
   const cache = new Map<string, string>()
   const context: Record<string, unknown> = {
@@ -54,8 +54,8 @@ function loadBackend(options: { verify?: Record<string, unknown>; props?: Record
   vm.createContext(context)
   vm.runInContext(`${source}\nthis.SITE = SITE`, context)
   const SITE = context.SITE as SiteSettings
-  const verify = options.verify ?? { success: true, score: 0.9, action: SITE.recaptchaAction, hostname: SITE.allowedHostnames[0] ?? 'localhost' }
-  const fetch = vi.fn(() => ({ getContentText: () => JSON.stringify(verify) }))
+  const verify = options.verify ?? { success: true, action: SITE.captchaAction, hostname: SITE.allowedHostnames[0] ?? 'localhost' }
+  const fetch = vi.fn(() => ({ getContentText: () => (typeof verify === 'string' ? verify : JSON.stringify(verify)), getResponseCode: () => 200 }))
   context.UrlFetchApp = { fetch }
   const call = (name: string, ...args: unknown[]) => (context[name] as (...a: unknown[]) => { body: Record<string, unknown> })(...args).body
   const post = (body: unknown) => call('doPost', { postData: { contents: typeof body === 'string' ? body : JSON.stringify(body) } })
@@ -63,7 +63,7 @@ function loadBackend(options: { verify?: Record<string, unknown>; props?: Record
 }
 
 const { SITE } = loadBackend()
-const okVerify = { success: true, score: 0.9, action: SITE.recaptchaAction, hostname: SITE.allowedHostnames[0] ?? 'localhost' }
+const okVerify = { success: true, action: SITE.captchaAction, hostname: SITE.allowedHostnames[0] ?? 'localhost' }
 
 /** A valid synthetic value for a Site.js field. */
 function sample(f: SiteField): string {
@@ -103,8 +103,14 @@ describe('Apps Script backend (Code.js)', () => {
       expect(mail.htmlBody).toContain('&lt;script&gt;')
       expect(mail.htmlBody).not.toContain('<script>')
     }
-    // The secret is sent only to Google's verification endpoint.
-    expect(backend.fetch).toHaveBeenCalledWith('https://www.google.com/recaptcha/api/siteverify', expect.objectContaining({ method: 'post' }))
+    // The secret and the token are sent only to Cloudflare's verification endpoint.
+    expect(backend.fetch).toHaveBeenCalledWith('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'post',
+      payload: { secret: 'synthetic', response: 'synthetic-token' },
+      muteHttpExceptions: true,
+    })
+    // Turnstile has no score: the email shows none.
+    expect(mail.body).not.toMatch(/pisteet|score/i)
   })
 
   it('drops honeypot hits silently (fake success, no mail, no verification)', () => {
@@ -126,14 +132,20 @@ describe('Apps Script backend (Code.js)', () => {
     expect(backend.sent).toHaveLength(0)
   })
 
-  it('rejects instant submissions and every failed reCAPTCHA verification', () => {
-    expect(loadBackend().post({ ...valid, elapsed: 500 })).toEqual({ ok: false, error: 'recaptcha' })
-    expect(loadBackend({ verify: { success: false } }).post(valid)).toEqual({ ok: false, error: 'recaptcha' })
-    expect(loadBackend({ verify: { ...okVerify, score: 0.1 } }).post(valid)).toEqual({ ok: false, error: 'recaptcha-score' })
-    expect(loadBackend({ verify: { ...okVerify, action: 'another-action' } }).post(valid)).toEqual({ ok: false, error: 'recaptcha' })
+  it('rejects instant submissions and every failed Turnstile verification', () => {
+    expect(loadBackend().post({ ...valid, elapsed: 500 })).toEqual({ ok: false, error: 'captcha' })
+    expect(loadBackend({ verify: { success: false, 'error-codes': ['invalid-input-response'] } }).post(valid)).toEqual({ ok: false, error: 'captcha' })
+    expect(loadBackend({ verify: { success: false, 'error-codes': ['timeout-or-duplicate'] } }).post(valid)).toEqual({ ok: false, error: 'captcha' })
+    expect(loadBackend({ verify: { ...okVerify, action: 'another-action' } }).post(valid)).toEqual({ ok: false, error: 'captcha' })
     if (SITE.allowedHostnames.length) {
-      expect(loadBackend({ verify: { ...okVerify, hostname: 'evil.example' } }).post(valid)).toEqual({ ok: false, error: 'recaptcha' })
+      expect(loadBackend({ verify: { ...okVerify, hostname: 'evil.example' } }).post(valid)).toEqual({ ok: false, error: 'captcha' })
     }
+    expect(loadBackend().post({ ...valid, token: 'x'.repeat(2049) })).toMatchObject({ ok: false, error: 'validation', details: ['token'] })
+  })
+
+  it('treats a wrong secret or an unreadable answer as a server fault, not as spam', () => {
+    expect(loadBackend({ verify: { success: false, 'error-codes': ['invalid-input-secret'] } }).post(valid)).toEqual({ ok: false, error: 'server' })
+    expect(loadBackend({ verify: '<html>502</html>' }).post(valid)).toEqual({ ok: false, error: 'server' })
   })
 
   it('fails closed when the secret is not configured', () => {

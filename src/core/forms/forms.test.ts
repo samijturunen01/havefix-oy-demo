@@ -79,7 +79,7 @@ describe('transports', () => {
 
   const transport = (response: unknown, init: { ok?: boolean } = {}) => {
     const fetchImpl = vi.fn(async () => ({ ok: init.ok ?? true, json: async () => response }) as Response)
-    const t = createAppsScriptTransport({ endpoint: 'https://script.google.com/x', siteKey: 'k', recaptchaAction: 'contact', fetchImpl, getToken: async () => 'tok', preload: async () => undefined })
+    const t = createAppsScriptTransport({ endpoint: 'https://script.google.com/x', siteKey: 'k', captchaAction: 'contact', fetchImpl, getToken: async () => 'tok', preload: async () => undefined })
     return { t, fetchImpl }
   }
 
@@ -95,27 +95,27 @@ describe('transports', () => {
   })
 
   it('apps-script: only { ok: true } counts as delivered', async () => {
-    expect(await transport({ ok: false, error: 'recaptcha-score' }).t.submit(request)).toMatchObject({ type: 'error', code: 'recaptcha-score', message: strings.formSpam.fi })
+    expect(await transport({ ok: false, error: 'captcha' }).t.submit(request)).toMatchObject({ type: 'error', code: 'captcha', message: strings.formSpam.fi })
     expect(await transport({ ok: false, error: 'rate-limit' }).t.submit(request)).toMatchObject({ code: 'rate-limit' })
     expect(await transport({ ok: false, error: 'something-new' }).t.submit(request)).toMatchObject({ code: 'http' })
     expect(await transport(null).t.submit(request)).toMatchObject({ type: 'error', code: 'http' })
     expect(await transport({ ok: true }, { ok: false }).t.submit(request)).toMatchObject({ type: 'error' })
   })
 
-  it('apps-script: network errors, timeouts and a blocked reCAPTCHA give helpful errors', async () => {
-    const failing = createAppsScriptTransport({ endpoint: 'x', siteKey: 'k', recaptchaAction: 'c', getToken: async () => 'tok', fetchImpl: async () => Promise.reject(new TypeError('offline')) })
+  it('apps-script: network errors, timeouts and blocked spam protection give helpful errors', async () => {
+    const failing = createAppsScriptTransport({ endpoint: 'x', siteKey: 'k', captchaAction: 'c', getToken: async () => 'tok', fetchImpl: async () => Promise.reject(new TypeError('offline')) })
     expect(await failing.submit(request)).toMatchObject({ code: 'network' })
     const slow = createAppsScriptTransport({
       endpoint: 'x',
       siteKey: 'k',
-      recaptchaAction: 'c',
+      captchaAction: 'c',
       timeoutMs: 20,
       getToken: async () => 'tok',
       fetchImpl: (_url, init) =>
         new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
     })
     expect(await slow.submit(request)).toMatchObject({ code: 'timeout', message: strings.formTimeout.fi })
-    const blocked = createAppsScriptTransport({ endpoint: 'x', siteKey: 'k', recaptchaAction: 'c', getToken: async () => Promise.reject(new Error('blocked')) })
-    expect(await blocked.submit({ ...request, locale: 'en' })).toMatchObject({ code: 'recaptcha-unavailable', message: strings.formCaptchaUnavailable.en })
+    const blocked = createAppsScriptTransport({ endpoint: 'x', siteKey: 'k', captchaAction: 'c', getToken: async () => Promise.reject(new Error('blocked')) })
+    expect(await blocked.submit({ ...request, locale: 'en' })).toMatchObject({ code: 'captcha-unavailable', message: strings.formCaptchaUnavailable.en })
   })
 })

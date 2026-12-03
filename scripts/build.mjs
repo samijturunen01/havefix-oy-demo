@@ -4,7 +4,7 @@
  *   npm run build            (type check + this script)
  *
  * Environment (all optional, see .env.example): SITE_MODE, SITE_URL, BASE_PATH, OUT_DIR and the
- * production-only FORM_ENDPOINT, RECAPTCHA_SITE_KEY, ANALYTICS_ID.
+ * production-only FORM_ENDPOINT, TURNSTILE_SITE_KEY, ANALYTICS_ID.
  *
  * The SSR bundle is built with the same Vite config as the client, so the prerendered HTML uses
  * exactly the mode, URL and constants of the client bundle it hydrates into.

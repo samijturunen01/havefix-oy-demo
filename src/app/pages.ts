@@ -9,6 +9,7 @@ import { ContactPage } from '../pages/Contact'
 import { FaqPage } from '../pages/Faq'
 import { HomePage } from '../pages/Home'
 import { NotFoundPage as NotFound } from '../pages/NotFound'
+import { PrivacyPage } from '../pages/Privacy'
 import { servicePages } from '../pages/ServicePage'
 import { ServicesPage } from '../pages/Services'
 
@@ -22,4 +23,5 @@ export const pages: Record<string, ComponentType> = {
   company: CompanyPage,
   faq: FaqPage,
   contact: ContactPage,
+  privacy: PrivacyPage,
 }

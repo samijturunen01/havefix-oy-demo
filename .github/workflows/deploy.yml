@@ -15,7 +15,7 @@
 # Optional repository variables (public values only – never put secrets in variables):
 #   SITE_URL            override the URL the build is served from
 #   FORM_ENDPOINT       production contact form web app (apps-script/README.md)
-#   RECAPTCHA_SITE_KEY  production reCAPTCHA v3 site key
+#   TURNSTILE_SITE_KEY  production Cloudflare Turnstile site key (invisible widget)
 #   ANALYTICS_ID        production analytics ID (Zeus add-on, consent required)
 name: Deploy to GitHub Pages
 
@@ -41,7 +41,7 @@ jobs:
     env:
       SITE_URL: ${{ vars.SITE_URL }}
       FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
-      RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
+      TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       ANALYTICS_ID: ${{ vars.ANALYTICS_ID }}
     steps:
       - uses: actions/checkout@v7

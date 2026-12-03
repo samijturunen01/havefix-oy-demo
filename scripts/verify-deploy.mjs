@@ -70,6 +70,23 @@ export function verifyDeploy({ site, packageName, build, dir, env = {} }) {
     const body = p.html.slice(p.html.indexOf('<body'))
     if (/\bTODO\b/.test(body) || /\bTODO\b/.test(p.html.match(/<head>[\s\S]*<\/head>/)?.[0] ?? '')) errors.push(`${p.file}: contains a TODO placeholder.`)
   }
+
+  // Tietosuojaseloste: mandatory on every site, demo and production (Prompt.md §11).
+  const notices = pages.filter((p) => p.html.includes('data-privacy-notice'))
+  if (!notices.length) {
+    errors.push('No privacy notice (tietosuojaseloste) page – add a route with id "privacy" that renders <PrivacyNotice> (src/core/privacy).')
+  } else {
+    const missingLink = pages.filter((p) => !p.html.includes('data-privacy-link')).map((p) => p.file)
+    if (missingLink.length) errors.push(`No link to the privacy notice on ${missingLink.join(', ')} – put <PrivacyLink> in the footer.`)
+    if (pages.some((p) => p.html.includes('data-form=')) && !notices.some((p) => p.html.includes('data-privacy-form'))) {
+      errors.push('The site shows a form but the privacy notice does not describe it – pass every form to <PrivacyNotice forms={…}>.')
+    }
+    if (build.mode === 'production' && !Object.values(site.privacy?.retention ?? {}).some((v) => v?.trim())) {
+      warnings.push('site.config.ts → privacy.retention is empty: the notice uses a generic sentence. Confirm the retention period with the customer.')
+    }
+  }
+  if (env.RECAPTCHA_SITE_KEY) warnings.push('RECAPTCHA_SITE_KEY is set but no longer used: the forms use Cloudflare Turnstile (TURNSTILE_SITE_KEY) since starter 2.0.')
+
   const favicon = path.join(dir, 'favicon.svg')
   if (existsSync(favicon) && readFileSync(favicon, 'utf8').includes(PLACEHOLDER_FAVICON)) {
     ;(build.mode === 'production' ? errors : warnings).push('favicon.svg is still the starter placeholder.')
@@ -96,7 +113,7 @@ export function verifyDeploy({ site, packageName, build, dir, env = {} }) {
       if (cname !== build.cname) errors.push(`CNAME is "${cname}" but the production host is ${build.cname}.`)
     }
     if (pages.some((p) => p.html.includes('data-form-transport="disabled"'))) {
-      errors.push('A form is shown but not connected (production needs FORM_ENDPOINT + RECAPTCHA_SITE_KEY, see apps-script/README.md) – or remove the form.')
+      errors.push('A form is shown but not connected (production needs FORM_ENDPOINT + TURNSTILE_SITE_KEY, see apps-script/README.md) – or remove the form.')
     }
   }
   return { errors, warnings }

@@ -14,7 +14,9 @@ describe('check-secrets', () => {
       join('gh', 'p_', 'A'.repeat(36)),
       join('AK', 'IA', 'ABCDEFGHIJKLMNOP'),
       join('-----BEGIN ', 'PRIVATE KEY-----'),
-      join('RECAPTCHA_', 'SECRET = "', 'abcdefghijklmnop12', '"'),
+      join('TURNSTILE_', 'SECRET = "', 'abcdefghijklmnop12', '"'),
+      join('CLOUDFLARE_', 'API_TOKEN=', 'a1B2c3D4e5F6g7H8i9J0k1L2'),
+      join('const secret = "0x4', 'AAAAAAA', 'B'.repeat(25), '"'),
       join('VITE_', 'PAYMENT_SECRET'),
       `const key = "${jwt({ role: 'service_role' })}"`,
     ]
@@ -22,7 +24,10 @@ describe('check-secrets', () => {
   })
 
   it('ignores harmless text and allow-listed lines', () => {
-    expect(scanText('RECAPTCHA_SECRET = the secret key (Script properties)', 'README.md')).toEqual([])
+    expect(scanText('TURNSTILE_SECRET = the secret key (Script properties)', 'README.md')).toEqual([])
+    expect(scanText('CLOUDFLARE_API_TOKEN = your token (user environment variable)', 'README.md')).toEqual([])
+    // A public Turnstile site key is meant to be in the build.
+    expect(scanText(join('TURNSTILE_SITE_KEY=0x4', 'AAAAAAA', 'C'.repeat(14)), '.env')).toEqual([])
     expect(scanText(`const anon = "${jwt({ role: 'anon' })}"`, 'f.ts')).toEqual([])
     expect(scanText(`${join('AI', 'za', 'B'.repeat(35))} // check-secrets: allow`, 'f.ts')).toEqual([])
   })

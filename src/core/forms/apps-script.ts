@@ -6,22 +6,21 @@
  * answer); Apps Script replies through a redirect with a readable JSON body. mode: "no-cors" is
  * never used – the reply must be read, and ONLY { ok: true } counts as delivered.
  *
- * The reCAPTCHA v3 token is verified server-side in Code.js with the secret key, which lives only
- * in the Apps Script project's Script properties.
+ * The Cloudflare Turnstile token (invisible mode) is verified server-side in Code.js with the
+ * secret key, which lives only in the Apps Script project's Script properties.
  */
 import type { LocaleCode } from '../i18n/locales'
 import { strings } from '../i18n/strings'
-import { getRecaptchaToken, loadRecaptcha } from './recaptcha'
+import { getTurnstileToken, loadTurnstile } from './turnstile'
 import type { FormErrorCode, FormTransport, SubmitOutcome } from './types'
 
-const BACKEND_CODES = new Set<FormErrorCode>(['recaptcha', 'recaptcha-score', 'validation', 'rate-limit', 'server', 'bad-request'])
+const BACKEND_CODES = new Set<FormErrorCode>(['captcha', 'validation', 'rate-limit', 'server', 'bad-request'])
 
 export function errorMessage(code: FormErrorCode, locale: LocaleCode): string {
   switch (code) {
-    case 'recaptcha':
-    case 'recaptcha-score':
+    case 'captcha':
       return strings.formSpam[locale]
-    case 'recaptcha-unavailable':
+    case 'captcha-unavailable':
       return strings.formCaptchaUnavailable[locale]
     case 'validation':
       return strings.formValidationServer[locale]
@@ -38,34 +37,36 @@ export function errorMessage(code: FormErrorCode, locale: LocaleCode): string {
 
 export interface AppsScriptOptions {
   endpoint: string
+  /** Turnstile site key (public). */
   siteKey: string
-  recaptchaAction: string
+  /** Turnstile action – Code.js accepts only tokens made for SITE.captchaAction. */
+  captchaAction: string
   timeoutMs?: number
   /** Injectable for tests. */
   fetchImpl?: typeof fetch
   getToken?: (siteKey: string, action: string, locale: LocaleCode) => Promise<string>
-  preload?: (siteKey: string, locale: LocaleCode) => Promise<unknown>
+  preload?: (siteKey: string) => Promise<unknown>
 }
 
 export function createAppsScriptTransport(options: AppsScriptOptions): FormTransport {
-  const { endpoint, siteKey, recaptchaAction, timeoutMs = 20000 } = options
+  const { endpoint, siteKey, captchaAction, timeoutMs = 20000 } = options
   const doFetch = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args))
-  const getToken = options.getToken ?? getRecaptchaToken
-  const preload = options.preload ?? loadRecaptcha
+  const getToken = options.getToken ?? getTurnstileToken
+  const preload = options.preload ?? loadTurnstile
   const fail = (code: FormErrorCode, locale: LocaleCode): SubmitOutcome => ({ type: 'error', code, message: errorMessage(code, locale) })
 
   return {
     kind: 'apps-script',
-    prepare(locale) {
-      preload(siteKey, locale).catch(() => undefined)
+    prepare() {
+      preload(siteKey).catch(() => undefined)
     },
     async submit(request) {
       const { locale } = request
       let token: string
       try {
-        token = await getToken(siteKey, recaptchaAction, locale)
+        token = await getToken(siteKey, captchaAction, locale)
       } catch {
-        return fail('recaptcha-unavailable', locale)
+        return fail('captcha-unavailable', locale)
       }
 
       const controller = new AbortController()

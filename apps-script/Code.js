@@ -2,30 +2,29 @@
  * Contact form backend – Google Apps Script web app
  * =================================================
  *
- * Shared Hades Design template (in production use since 2026, verified end to end with real
- * reCAPTCHA tokens and delivery). Site-specific settings are in Site.js; this file should be the
- * same for every site. Its behaviour is unit tested in apps-script/Code.test.ts.
+ * Shared Hades Design template (in production use since 2026). Starter 2.0 replaced reCAPTCHA v3
+ * with Cloudflare Turnstile in invisible mode. Site-specific settings are in Site.js; this file
+ * should be the same for every site. Its behaviour is unit tested in apps-script/Code.test.ts.
  *
- * Script properties (saved once by setup() in the generated Setup.js):
- *   RECAPTCHA_SECRET  reCAPTCHA secret key               required
+ * Script properties (Project Settings → Script properties):
+ *   TURNSTILE_SECRET  Turnstile widget secret key       required
  *   TO_EMAIL          where messages are delivered      required
  *   SHEET_ID          Google Sheet id for a message log optional, needs the spreadsheets scope
- *   MIN_SCORE         overrides SITE.minScore           optional
  *
  * Request:  POST with Content-Type text/plain and a JSON body: the fields in
- *           SITE.fields, plus token (reCAPTCHA v3), website (honeypot, must stay
+ *           SITE.fields, plus token (Turnstile), website (honeypot, must stay
  *           empty), elapsed (ms since the form was shown, optional) and page
  *           (URL, optional). text/plain avoids a CORS preflight, which Apps
  *           Script cannot answer.
  * Response: { ok: true } or { ok: false, error: code }, where code is one of
- *           bad-request, validation, recaptcha, recaptcha-score, rate-limit, server.
+ *           bad-request, validation, captcha, rate-limit, server.
  */
 
 var LIMITS = {
   MIN_ELAPSED_MS: 2500, // form filled in faster than this = probably a bot
   RATE_LIMIT_PER_EMAIL_SECONDS: 60,
   RATE_LIMIT_GLOBAL_PER_HOUR: 40,
-  MAX_TOKEN_LENGTH: 5000,
+  MAX_TOKEN_LENGTH: 2048, // Turnstile's documented maximum
 }
 
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -54,18 +53,18 @@ function doPost(e) {
     }
 
     if (typeof payload.elapsed === 'number' && payload.elapsed >= 0 && payload.elapsed < LIMITS.MIN_ELAPSED_MS) {
-      return jsonResponse({ ok: false, error: 'recaptcha' })
+      return jsonResponse({ ok: false, error: 'captcha' })
     }
 
     // Verify first so requests without a valid token cannot use up the rate limit.
-    var captcha = verifyRecaptcha(validation.token)
+    var captcha = verifyTurnstile(validation.token)
     if (!captcha.ok) return jsonResponse({ ok: false, error: captcha.error })
 
     if (!checkRateLimit(fieldValue(validation.data, 'email'))) {
       return jsonResponse({ ok: false, error: 'rate-limit' })
     }
 
-    var meta = { score: captcha.score, page: str(payload.page).slice(0, 500) }
+    var meta = { page: str(payload.page).slice(0, 500) }
     sendEmail(validation.data, meta)
     appendToSheet(validation.data, meta)
 
@@ -122,8 +121,7 @@ function validatePayload(payload) {
     return { field: field, value: value }
   })
 
-  // Older sites send the token as recaptchaToken.
-  var token = payload.token || payload.recaptchaToken
+  var token = payload.token
   if (!token || typeof token !== 'string' || token.length > LIMITS.MAX_TOKEN_LENGTH) errors.push('token')
 
   return { errors: errors, data: data, token: token }
@@ -143,19 +141,23 @@ function displayValue(item) {
 }
 
 /* ------------------------------------------------------------------ */
-/* reCAPTCHA v3                                                          */
+/* Cloudflare Turnstile                                                  */
 /* ------------------------------------------------------------------ */
 
-function verifyRecaptcha(token) {
-  var props = PropertiesService.getScriptProperties()
-  var secret = props.getProperty('RECAPTCHA_SECRET')
+var SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+
+/**
+ * Turnstile answers only pass or fail (no score). Tokens are single-use and valid for 300 s;
+ * a replayed or expired token fails with timeout-or-duplicate.
+ */
+function verifyTurnstile(token) {
+  var secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET')
   if (!secret) {
-    console.error('RECAPTCHA_SECRET is missing from Script properties – run setup() once')
+    console.error('TURNSTILE_SECRET is missing from Script properties')
     return { ok: false, error: 'server' }
   }
-  var minScore = parseFloat(props.getProperty('MIN_SCORE') || SITE.minScore || 0.5)
 
-  var response = UrlFetchApp.fetch('https://www.google.com/recaptcha/api/siteverify', {
+  var response = UrlFetchApp.fetch(SITEVERIFY_URL, {
     method: 'post',
     payload: { secret: secret, response: token },
     muteHttpExceptions: true,
@@ -164,30 +166,31 @@ function verifyRecaptcha(token) {
   try {
     result = JSON.parse(response.getContentText())
   } catch (err) {
-    console.error('Unreadable siteverify response: ' + response.getContentText())
-    return { ok: false, error: 'recaptcha' }
+    console.error('Unreadable siteverify response (HTTP ' + response.getResponseCode() + ')')
+    return { ok: false, error: 'server' }
   }
 
   if (!result.success) {
-    console.warn('reCAPTCHA rejected the token: ' + JSON.stringify(result['error-codes'] || []))
-    return { ok: false, error: 'recaptcha' }
+    var codes = result['error-codes'] || []
+    console.warn('Turnstile rejected the token: ' + JSON.stringify(codes))
+    // A wrong secret is our configuration error, not the visitor's.
+    if (codes.indexOf('invalid-input-secret') !== -1 || codes.indexOf('missing-input-secret') !== -1) {
+      return { ok: false, error: 'server' }
+    }
+    return { ok: false, error: 'captcha' }
   }
-  if (result.action && result.action !== SITE.recaptchaAction) {
-    console.warn('Unexpected reCAPTCHA action: ' + result.action)
-    return { ok: false, error: 'recaptcha' }
-  }
-  if (typeof result.score === 'number' && result.score < minScore) {
-    console.warn('reCAPTCHA score too low: ' + result.score)
-    return { ok: false, error: 'recaptcha-score' }
+  if (result.action && result.action !== SITE.captchaAction) {
+    console.warn('Unexpected Turnstile action: ' + result.action)
+    return { ok: false, error: 'captcha' }
   }
   if (!isAllowedHostname(result.hostname)) {
     console.warn('Token from an unexpected hostname: ' + result.hostname)
-    return { ok: false, error: 'recaptcha' }
+    return { ok: false, error: 'captcha' }
   }
-  return { ok: true, score: result.score }
+  return { ok: true }
 }
 
-/** Same rule as the reCAPTCHA key: an allowed domain also covers its subdomains. */
+/** Same rule as the Turnstile widget's domains: an allowed domain also covers its subdomains. */
 function isAllowedHostname(hostname) {
   var allowed = SITE.allowedHostnames || []
   if (!allowed.length) return true
@@ -229,12 +232,12 @@ function escapeHtml(value) {
 
 /**
  * @param {Array} data validated fields
- * @param {{ score: number, page: string }} meta
+ * @param {{ page: string }} meta
  * @param {string} [testRecipient] send a test message here instead of TO_EMAIL
  */
 function sendEmail(data, meta, testRecipient) {
   var to = testRecipient || PropertiesService.getScriptProperties().getProperty('TO_EMAIL')
-  if (!to) throw new Error('TO_EMAIL is missing from Script properties – run setup() once')
+  if (!to) throw new Error('TO_EMAIL is missing from Script properties')
 
   var name = fieldValue(data, 'name')
   var subject = (testRecipient ? '[TESTI] ' : '') + SITE.subjectPrefix + (name ? ': ' + name : '')
@@ -246,7 +249,6 @@ function sendEmail(data, meta, testRecipient) {
   })
   var footer = [
     'Lähetetty sivulta: ' + (meta.page || '–'),
-    'reCAPTCHA-pisteet: ' + (meta.score !== undefined ? meta.score : '–'),
     'Aika: ' + Utilities.formatDate(new Date(), 'Europe/Helsinki', 'd.M.yyyy HH:mm'),
   ]
 
@@ -305,14 +307,22 @@ function sendEmail(data, meta, testRecipient) {
   MailApp.sendEmail(message)
 }
 
-/** Called by setup(): sends a sample message so the email layout and permissions can be checked. */
+/**
+ * Run once from the editor (select sendTestEmail → Run): grants the permissions and sends a sample
+ * message to TO_EMAIL, so the email layout can be checked before the site goes live.
+ */
+function sendTestEmail() {
+  sendTestEmail_(PropertiesService.getScriptProperties().getProperty('TO_EMAIL'))
+}
+
 function sendTestEmail_(to) {
+  if (!to) throw new Error('TO_EMAIL is missing from Script properties')
   var samples = { email: to, phone: '040 123 4567', long: 'Tämä on testiviesti yhteydenottolomakkeen taustapalvelusta.' }
   var data = SITE.fields.map(function (field) {
     var value = field.options ? Object.keys(field.options)[0] : samples[field.key] || samples[field.type] || 'Testi Testinen'
     return { field: field, value: value }
   })
-  sendEmail(data, { score: 0.9, page: 'setup()' }, to)
+  sendEmail(data, { page: 'sendTestEmail_()' }, to)
   console.log('Test email sent to ' + to)
 }
 
@@ -333,7 +343,7 @@ function appendToSheet(data, meta) {
               return item.field.label
             }),
           )
-          .concat(['reCAPTCHA', 'Sivu']),
+          .concat(['Sivu']),
       )
     }
     sheet.appendRow(
@@ -343,7 +353,7 @@ function appendToSheet(data, meta) {
             return cell(item.value)
           }),
         )
-        .concat([meta.score !== undefined ? meta.score : '', cell(meta.page)]),
+        .concat([cell(meta.page)]),
     )
   } catch (err) {
     // Logging must never break the submission itself.

@@ -18,7 +18,7 @@ interface BackendField {
   options?: Record<string, string>
 }
 
-const context: { SITE?: { formId: string; recaptchaAction: string; fields: BackendField[] } } = {}
+const context: { SITE?: { formId: string; captchaAction: string; fields: BackendField[] } } = {}
 vm.createContext(context)
 vm.runInContext(`${readFileSync('apps-script/Site.js', 'utf8')}\nthis.SITE = SITE`, context)
 const SITE = context.SITE!
@@ -51,6 +51,7 @@ it('Site.js fields mirror the frontend form', () => {
   expect(actual).toEqual(expected)
 })
 
-it('the reCAPTCHA action matches site.config.ts', () => {
-  expect(SITE.recaptchaAction).toBe(site.forms.recaptchaAction)
+it('the Turnstile action matches site.config.ts and is a valid Turnstile action', () => {
+  expect(SITE.captchaAction).toBe(site.forms.captchaAction)
+  expect(site.forms.captchaAction).toMatch(/^[A-Za-z0-9_-]{1,32}$/)
 })

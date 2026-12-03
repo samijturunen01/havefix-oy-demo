@@ -57,7 +57,10 @@ Phase 13–14 – deployment and handover.
   verified boat services (washes, waxing, canopy), gift cards and the opening on the company page,
   WhatsApp/Facebook/Instagram links, confirmed e-mail, Instagram in `sameAs`.
 - Pages: home, `/palvelut`, six service pages, `/yritys`, `/usein-kysyttya`, `/yhteystiedot`
-  (quote form with `?palvelu=&ajoneuvo=` pre-fill, click-to-load map, Maps links), 404.
+  (quote form with `?palvelu=&ajoneuvo=` pre-fill, click-to-load map, Maps links), privacy notice
+  (`/tietosuojaseloste`, linked from every footer), 404.
+- Starter 2.0 changes ported (2026-12-03): invisible Cloudflare Turnstile instead of reCAPTCHA v3,
+  the generated privacy notice (`src/core/privacy`), `npm run turnstile` (Cloudflare API).
 - Layout: sticky header, mobile menu, footer with the demo notice, mobile action bar, scroll
   reveals.
 - Customer tests in `tests/site/havefix.spec.ts`; all docs written.
@@ -65,8 +68,9 @@ Phase 13–14 – deployment and handover.
 ## Remaining
 
 - Customer confirmation items (see "Known issues").
-- Production steps if the site is bought: domain, Apps Script + reCAPTCHA, privacy notice,
-  analytics with consent, `mode: 'production'`.
+- Production steps if the site is bought: domain, Turnstile widget (`npm run turnstile -- create`)
+  + Apps Script, Havefix's retention decision for the privacy notice (`privacy.retention`) and its
+  approval of the notice text, analytics with consent, `mode: 'production'`.
 
 ## Design decisions
 

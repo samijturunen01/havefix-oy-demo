@@ -22,7 +22,8 @@ export interface ResolvedBuild {
   cname: string | null
   /** Production-only public integration values. Always empty in demo builds. */
   formEndpoint: string
-  recaptchaSiteKey: string
+  /** Cloudflare Turnstile site key (public; the widget is created in invisible mode). */
+  turnstileSiteKey: string
   analyticsId: string
 }
 
@@ -70,7 +71,7 @@ export function resolveBuild(env: BuildEnv = process.env): ResolvedBuild {
       outDir,
       cname: url.hostname.endsWith('.github.io') || url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? null : url.hostname,
       formEndpoint: clean(env.FORM_ENDPOINT),
-      recaptchaSiteKey: clean(env.RECAPTCHA_SITE_KEY),
+      turnstileSiteKey: clean(env.TURNSTILE_SITE_KEY),
       analyticsId: site.integrations.analytics.selected ? clean(env.ANALYTICS_ID) : '',
     }
   }
@@ -90,7 +91,7 @@ export function resolveBuild(env: BuildEnv = process.env): ResolvedBuild {
     siteUrl = origin + basePath
   }
   // A demo never sends, stores or tracks anything: production integration values are dropped.
-  return { mode, basePath, siteUrl, outDir, cname: null, formEndpoint: '', recaptchaSiteKey: '', analyticsId: '' }
+  return { mode, basePath, siteUrl, outDir, cname: null, formEndpoint: '', turnstileSiteKey: '', analyticsId: '' }
 }
 
 /** Compile-time constants for the app (declared in src/vite-env.d.ts). */
@@ -99,7 +100,7 @@ export function defineConstants(build: ResolvedBuild): Record<string, string> {
     __SITE_MODE__: JSON.stringify(build.mode),
     __SITE_URL__: JSON.stringify(build.siteUrl),
     __FORM_ENDPOINT__: JSON.stringify(build.formEndpoint),
-    __RECAPTCHA_SITE_KEY__: JSON.stringify(build.recaptchaSiteKey),
+    __TURNSTILE_SITE_KEY__: JSON.stringify(build.turnstileSiteKey),
     __ANALYTICS_ID__: JSON.stringify(build.analyticsId),
   }
 }

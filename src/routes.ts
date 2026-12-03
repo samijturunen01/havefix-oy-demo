@@ -5,7 +5,7 @@
  * constants (core/runtime) – Playwright and Node load this file too.
  *
  * Havefix information architecture (docs/CONVERSION_STRATEGY.md): home, service overview + six
- * service pages, company, FAQ, contact (quote request) and the 404 page.
+ * service pages, company, FAQ, contact (quote request), the privacy notice and the 404 page.
  */
 import { site } from '../site.config'
 import { defineRoutes, type RouteDef } from './core/routing/routes'
@@ -97,6 +97,13 @@ export const routes = defineRoutes(
         { id: 'tarjouspyynto', label: 'Tarjouspyyntö' },
         { id: 'sijainti', label: 'Sijainti' },
       ],
+    },
+    {
+      id: 'privacy',
+      path: '/tietosuojaseloste',
+      title: 'Tietosuojaseloste',
+      description:
+        'Miten Havefix Oy käsittelee henkilötietoja verkkosivuillaan: rekisterinpitäjä, tarjouspyynnön tiedot, palveluntarjoajat, säilytys ja oikeutesi.',
     },
     {
       id: 'notFound',

@@ -29,7 +29,7 @@ export interface FieldSpec {
 }
 
 export interface FormSpec {
-  /** Form id (data-form attribute, analytics, reCAPTCHA action fallback). */
+  /** Form id (data-form attribute, analytics). */
   id: string
   fields: readonly FieldSpec[]
 }
@@ -51,9 +51,8 @@ export interface SubmitRequest {
 
 export type FormErrorCode =
   | 'not-configured'
-  | 'recaptcha-unavailable'
-  | 'recaptcha'
-  | 'recaptcha-score'
+  | 'captcha-unavailable'
+  | 'captcha'
   | 'validation'
   | 'rate-limit'
   | 'server'
@@ -73,7 +72,7 @@ export type SubmitOutcome =
 
 export interface FormTransport {
   kind: 'demo' | 'apps-script' | 'disabled'
-  /** Called once when the visitor starts filling in the form (e.g. warm up reCAPTCHA). */
+  /** Called once when the visitor starts filling in the form (e.g. load the spam protection). */
   prepare?(locale: LocaleCode): void
   submit(request: SubmitRequest): Promise<SubmitOutcome>
 }

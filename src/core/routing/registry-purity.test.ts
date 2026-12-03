@@ -24,7 +24,7 @@ it('src/routes.ts and everything it imports run without build constants', () => 
   expect(files.length).toBeGreaterThan(1)
   for (const file of files) {
     expect(readFileSync(file, 'utf8'), path.relative(process.cwd(), file)).not.toMatch(
-      /__(SITE_MODE|SITE_URL|FORM_ENDPOINT|RECAPTCHA_SITE_KEY|ANALYTICS_ID)__|import\.meta\.env/,
+      /__(SITE_MODE|SITE_URL|FORM_ENDPOINT|TURNSTILE_SITE_KEY|ANALYTICS_ID)__|import\.meta\.env/,
     )
   }
 })

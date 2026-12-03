@@ -75,8 +75,11 @@ interface is never published.
    production domain, and which Zeus add-ons are bought.
 2. `site.config.ts`: `mode: 'production'`, `deployment.productionUrl: 'https://www.<domain>/'`,
    verified `business` facts, `seo.ogImage`.
-3. Contact form: set up `apps-script/` (README there) in the agreed Google account and add the
-   repository variables `FORM_ENDPOINT` and `RECAPTCHA_SITE_KEY`. Send one real test message.
+3. Contact form: create the invisible Turnstile widget (`npm run turnstile -- create`), set up
+   `apps-script/` (README there) in the agreed Google account and add the repository variables
+   `FORM_ENDPOINT` and `TURNSTILE_SITE_KEY`. Send one real test message.
+   Privacy notice: set `privacy.updated` and the customer's `privacy.retention`, and have the
+   customer approve the generated text on the production preview.
 4. Zeus add-ons: analytics → `integrations.analytics.selected: true` + `ANALYTICS_ID` + a
    non-misleading consent UI; booking/payments → connect the customer's tenant of the existing
    Hades Design booking platform per its documentation, on the computer where the platform is

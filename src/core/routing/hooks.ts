@@ -6,7 +6,7 @@ import { routes } from '../../routes'
 import { LOCALE_META, type LocaleCode } from '../i18n/locales'
 import { strings, type StringKey } from '../i18n/strings'
 import { site } from '../runtime'
-import { alternatesOf, homePathFor, matchRoute, navItems, notFoundRoute, routeLocale, type NavItem, type RouteDef } from './routes'
+import { alternatesOf, homePathFor, matchRoute, navItems, notFoundRoute, privacyRouteFor, routeLocale, type NavItem, type RouteDef } from './routes'
 
 /** The route of the current URL, or the 404 route for unknown URLs. */
 export function useCurrentRoute(): RouteDef {
@@ -30,6 +30,11 @@ export function useStrings(): (key: StringKey) => string {
 
 export function useHomePath(): string {
   return homePathFor(useLocale(), site)
+}
+
+/** The privacy notice page of the current locale (for the footer link), or null if none exists. */
+export function usePrivacyRoute(): RouteDef | null {
+  return privacyRouteFor(routes, useLocale(), site)
 }
 
 /** Main navigation items of the current locale – the home page first ("Etusivu"). */

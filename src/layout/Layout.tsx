@@ -5,6 +5,7 @@ import { LogoLockup, Wordmark } from '../components/Brand'
 import { Main, SkipLink } from '../core/a11y/landmarks'
 import { track } from '../core/analytics'
 import { DemoNotice } from '../core/demo/DemoNotice'
+import { PrivacyLink } from '../core/privacy/PrivacyNotice'
 import { ctaClick, EmailLink, ExternalLink, PhoneLink } from '../core/media/links'
 import { useMainNav } from '../core/routing/hooks'
 import { HomeLink, NavItemLink } from '../core/routing/links'
@@ -260,7 +261,8 @@ function Footer() {
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col gap-3 py-6 text-sm text-steel md:flex-row md:items-start md:justify-between">
           <p>
-            © {company.legalName} · Y-tunnus {company.businessId}
+            © {company.legalName} · Y-tunnus {company.businessId} ·{' '}
+            <PrivacyLink className="link-line text-white">Tietosuojaseloste</PrivacyLink>
           </p>
           <DemoNotice className="max-w-2xl text-steel md:text-right [&_strong]:font-semibold [&_strong]:text-white">
             – Hades Designin ehdotus Havefixin uusiksi verkkosivuiksi, ei yrityksen virallinen sivusto. Osa kuvista on havainnollistavia kuvapankkikuvia.

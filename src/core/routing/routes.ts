@@ -115,6 +115,18 @@ export function notFoundRoute<T extends RouteDef>(routes: readonly T[]): T {
   return route
 }
 
+/** Route id or translationKey that marks the privacy notice page (tietosuojaseloste). */
+export const PRIVACY_KEY = 'privacy'
+
+/**
+ * The privacy notice page of a locale (falls back to the default-locale notice), or null when the
+ * site has none – verify-deploy and the generic tests refuse that.
+ */
+export function privacyRouteFor<T extends RouteDef>(routes: readonly T[], locale: LocaleCode, site: Pick<SiteConfig, 'defaultLocale'>): T | null {
+  const candidates = routes.filter((r) => r.id === PRIVACY_KEY || r.translationKey === PRIVACY_KEY)
+  return candidates.find((r) => routeLocale(r, site) === locale) ?? candidates.find((r) => routeLocale(r, site) === site.defaultLocale) ?? null
+}
+
 export function matchRoute<T extends RouteDef>(routes: readonly T[], pathname: string): T | null {
   const path = normalizePath(pathname)
   return pageRoutes(routes).find((r) => r.path === path) ?? null

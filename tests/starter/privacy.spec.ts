@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { build, fillValid, findFormRoute, pages, ready, url } from './helpers'
+import { privacyRouteFor } from '../../src/core/routing/routes'
+import { build, fillValid, findFormRoute, localeOf, pages, ready, routes, site, url } from './helpers'
 
 test.describe('demo mode and privacy', () => {
   test('no third-party requests, cookies or storage on any page (all integrations off by default)', async ({ page, baseURL }) => {
@@ -22,19 +23,35 @@ test.describe('demo mode and privacy', () => {
     expect(await page.evaluate(() => typeof (window as unknown as { dataLayer?: unknown }).dataLayer)).toBe('undefined')
   })
 
-  test('reCAPTCHA is never loaded in demo mode, even while a form is being filled in', async ({ page, request }) => {
+  test('the spam protection (Turnstile) is never loaded in demo mode, even while a form is being filled in', async ({ page, request }) => {
     test.skip(build.mode !== 'demo', 'demo builds only')
     const route = await findFormRoute(request)
     test.skip(!route, 'no page renders a form')
     const loaded: string[] = []
     page.on('request', (r) => {
-      if (/recaptcha|gstatic|google\.com/.test(r.url())) loaded.push(r.url())
+      if (/turnstile|challenges\.cloudflare\.com|recaptcha|gstatic|google\.com/.test(r.url())) loaded.push(r.url())
     })
     await page.goto(url(route!.path))
     await ready(page)
     await fillValid(page.locator('form[data-form]').first())
     await page.waitForTimeout(300)
     expect(loaded).toEqual([])
+  })
+
+  test('every page links to the tietosuojaseloste in the footer, and the notice matches this build', async ({ page }) => {
+    for (const route of pages) {
+      const target = privacyRouteFor(routes, localeOf(route), site)
+      expect(target, 'the site needs a privacy notice route (id or translationKey "privacy")').not.toBeNull()
+      await page.goto(url(route.path))
+      await ready(page)
+      await expect(page.locator('footer [data-privacy-link]'), route.path).toHaveAttribute('href', url(target!.path))
+    }
+    await page.goto(url(privacyRouteFor(routes, site.defaultLocale, site)!.path))
+    await ready(page)
+    const notice = page.locator('[data-privacy-notice]')
+    await expect(notice).toBeVisible()
+    // A demo never claims processing it does not do (and the demo notice stays in the footer).
+    if (build.mode === 'demo') await expect(notice).not.toContainText(/Turnstile|Apps Script|Konseptidemo/)
   })
 
   test('"Konseptidemo" appears in the footer only, and nothing sits above the header', async ({ page }) => {

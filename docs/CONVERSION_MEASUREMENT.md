@@ -44,8 +44,9 @@ and revenue (Havefix's own records).
 1. Choose the tool: GA4 (prepared in `src/core/analytics/ga4.ts`) or a privacy-friendly
    alternative such as Plausible or Matomo without cookies.
 2. Set `integrations.analytics.selected: true` and supply the measurement ID as a build secret.
-3. Add a consent banner and a privacy notice (tietosuojaseloste) before activating any cookies.
-4. Connect the form to Google Apps Script (`apps-script/`) and reCAPTCHA, so that
+3. Add a consent banner before activating any cookies; the privacy notice
+   (`/tietosuojaseloste`) then lists the analytics automatically.
+4. Connect the form to Google Apps Script (`apps-script/`) and Cloudflare Turnstile, so that
    `form_submit_success` reflects real deliveries.
 5. Agree with Havefix on a simple monthly log of enquiries → jobs to measure lead quality.
 

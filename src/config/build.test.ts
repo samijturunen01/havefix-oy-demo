@@ -4,12 +4,12 @@ import { defineConstants, homePaths, normalizeBase, resolveBuild } from './build
 
 describe('resolveBuild', () => {
   it('defaults to a demo build under /<repository>/ with every integration value dropped', () => {
-    const b = resolveBuild({ SITE_MODE: 'demo', FORM_ENDPOINT: 'https://script.google.com/x', RECAPTCHA_SITE_KEY: 'k', ANALYTICS_ID: 'G-1' })
+    const b = resolveBuild({ SITE_MODE: 'demo', FORM_ENDPOINT: 'https://script.google.com/x', TURNSTILE_SITE_KEY: 'k', ANALYTICS_ID: 'G-1' })
     expect(b.mode).toBe('demo')
     expect(b.basePath).toBe(`/${site.deployment.repository}/`)
     expect(b.siteUrl.endsWith(b.basePath)).toBe(true)
     expect(b.cname).toBeNull()
-    expect([b.formEndpoint, b.recaptchaSiteKey, b.analyticsId]).toEqual(['', '', ''])
+    expect([b.formEndpoint, b.turnstileSiteKey, b.analyticsId]).toEqual(['', '', ''])
   })
 
   it('uses SITE_URL for the demo URL and base path (as the deploy workflow does)', () => {
@@ -24,8 +24,8 @@ describe('resolveBuild', () => {
   })
 
   it('serves production from the domain root with a CNAME and passes integration values through', () => {
-    const b = resolveBuild({ SITE_MODE: 'production', SITE_URL: 'https://www.yritys.fi', FORM_ENDPOINT: ' https://script.google.com/x ', RECAPTCHA_SITE_KEY: 'k' })
-    expect(b).toMatchObject({ mode: 'production', basePath: '/', siteUrl: 'https://www.yritys.fi/', cname: 'www.yritys.fi', formEndpoint: 'https://script.google.com/x', recaptchaSiteKey: 'k' })
+    const b = resolveBuild({ SITE_MODE: 'production', SITE_URL: 'https://www.yritys.fi', FORM_ENDPOINT: ' https://script.google.com/x ', TURNSTILE_SITE_KEY: 'k' })
+    expect(b).toMatchObject({ mode: 'production', basePath: '/', siteUrl: 'https://www.yritys.fi/', cname: 'www.yritys.fi', formEndpoint: 'https://script.google.com/x', turnstileSiteKey: 'k' })
     // Analytics stays empty unless the Zeus add-on is selected in site.config.ts.
     expect(resolveBuild({ SITE_MODE: 'production', SITE_URL: 'https://www.yritys.fi', ANALYTICS_ID: 'G-1' }).analyticsId).toBe(site.integrations.analytics.selected ? 'G-1' : '')
   })

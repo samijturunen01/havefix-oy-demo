@@ -1,13 +1,13 @@
 /**
  * Demo → production transition, tested on a production-mode build of this project
  * (playwright project "production-preview", built on the fly with PRODUCTION_PREVIEW_ENV).
- * No FORM_ENDPOINT, reCAPTCHA key or analytics ID is configured: production mode alone must
+ * No FORM_ENDPOINT, Turnstile site key or analytics ID is configured: production mode alone must
  * remove the demo safeguards but must NOT activate any real service.
  */
 import { expect, test } from '@playwright/test'
 import { site } from '../../site.config'
 import { strings } from '../../src/core/i18n/strings'
-import { fullTitle, isIndexable, pageRoutes, routeLocale } from '../../src/core/routing/routes'
+import { fullTitle, isIndexable, pageRoutes, privacyRouteFor, routeLocale } from '../../src/core/routing/routes'
 import { routes } from '../../src/routes'
 import { productionBuild } from '../env'
 import { fillValid } from './helpers'
@@ -51,7 +51,7 @@ test('the hydrated production pages show no demo notice and log no errors', asyn
   expect(errors).toEqual([])
 })
 
-test('production mode alone activates nothing: the form is disabled, no reCAPTCHA, no analytics, no external requests', async ({ page }) => {
+test('production mode alone activates nothing: the form is disabled, no Turnstile, no analytics, no external requests', async ({ page }) => {
   let formRoute = null
   for (const route of pages) {
     const html = await (await page.request.get(at(route.path))).text()
@@ -76,4 +76,10 @@ test('production mode alone activates nothing: the form is disabled, no reCAPTCH
   expect(external).toEqual([])
   expect(await page.evaluate(() => typeof (window as unknown as { gtag?: unknown }).gtag)).toBe('undefined')
   expect(await page.context().cookies()).toEqual([])
+
+  // The privacy notice says the form is not in use – it never describes a service that is off.
+  await page.goto(at(privacyRouteFor(routes, site.defaultLocale, site)!.path))
+  await ready(page)
+  await expect(page.locator('[data-privacy-notice]')).toHaveAttribute('data-privacy-form', 'disabled')
+  await expect(page.locator('[data-privacy-notice]')).not.toContainText(/Turnstile|Apps Script/)
 })

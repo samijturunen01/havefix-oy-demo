@@ -14,8 +14,15 @@ import { initialValues, isFieldVisible, maxLengthOf, validateForm, visiblePayloa
  */
 export function getTransport(): FormTransport {
   if (__SITE_MODE__ !== 'production') return demoTransport
-  return productionTransport(__FORM_ENDPOINT__, __RECAPTCHA_SITE_KEY__, site.forms.recaptchaAction)
+  return productionTransport(__FORM_ENDPOINT__, __TURNSTILE_SITE_KEY__, site.forms.captchaAction)
 }
+
+/**
+ * How this build delivers form messages – the privacy notice describes exactly this:
+ * demo = nothing leaves the browser; disabled = production without a backend; apps-script = live.
+ */
+export const formDelivery: FormTransport['kind'] =
+  __SITE_MODE__ !== 'production' ? 'demo' : __FORM_ENDPOINT__ && __TURNSTILE_SITE_KEY__ ? 'apps-script' : 'disabled'
 
 export const fieldId = (formId: string, name: string) => `${formId}-${name}`
 export const errorId = (formId: string, name: string) => `${formId}-${name}-error`

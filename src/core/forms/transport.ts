@@ -4,7 +4,7 @@
  *   demo                                   → demo transport: nothing leaves the browser, nothing
  *                                            is stored; the visitor sees "Demoversio – viestiä ei
  *                                            lähetetty." (never a fake confirmation)
- *   production + FORM_ENDPOINT + reCAPTCHA → Google Apps Script (apps-script/), loaded on demand
+ *   production + FORM_ENDPOINT + Turnstile → Google Apps Script (apps-script/), loaded on demand
  *   production without them                → disabled: tells the visitor to call or email instead
  *
  * Selecting production mode alone never activates a real service.
@@ -33,10 +33,10 @@ export const disabledTransport: FormTransport = {
 }
 
 /** Production transport: Apps Script when fully configured, otherwise disabled. */
-export function productionTransport(endpoint: string, siteKey: string, recaptchaAction: string): FormTransport {
+export function productionTransport(endpoint: string, siteKey: string, captchaAction: string): FormTransport {
   if (!endpoint || !siteKey) return disabledTransport
   // Loaded on demand: demo builds and pages without forms never download this code.
-  const load = () => import('./apps-script').then((m) => m.createAppsScriptTransport({ endpoint, siteKey, recaptchaAction }))
+  const load = () => import('./apps-script').then((m) => m.createAppsScriptTransport({ endpoint, siteKey, captchaAction }))
   let transport: Promise<FormTransport> | null = null
   const get = () => (transport ??= load())
   return {

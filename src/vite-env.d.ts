@@ -6,7 +6,7 @@ declare const __SITE_MODE__: 'demo' | 'production'
 declare const __SITE_URL__: string
 /** Production-only public integration values; always "" in demo builds. */
 declare const __FORM_ENDPOINT__: string
-declare const __RECAPTCHA_SITE_KEY__: string
+declare const __TURNSTILE_SITE_KEY__: string
 declare const __ANALYTICS_ID__: string
 
 interface Window {

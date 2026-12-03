@@ -1,6 +1,6 @@
 /**
  * Site-specific settings for the contact form backend (Code.js) – Havefix quote request.
- * Nothing secret here: RECAPTCHA_SECRET and TO_EMAIL live only in the Apps Script project's
+ * Nothing secret here: TURNSTILE_SECRET and TO_EMAIL live only in the Apps Script project's
  * Script properties.
  *
  * Mirrors the frontend form registered under `formId` in src/forms.ts. The unit test
@@ -13,12 +13,12 @@ var SITE = {
   name: 'Autofiksaamo Havefix',
   senderName: 'Havefix – tarjouspyyntölomake',
   subjectPrefix: 'Uusi tarjouspyyntö verkkosivuilta',
-  /** Must match site.config.ts → forms.recaptchaAction. */
-  recaptchaAction: 'tarjous',
-  minScore: 0.5,
+  /** Turnstile action. Must match site.config.ts → forms.captchaAction. */
+  captchaAction: 'tarjous',
   /**
-   * Hostnames a reCAPTCHA token may come from (subdomains included). Add the production domain
-   * when it is known – keep the list identical to the reCAPTCHA key's domains.
+   * Hostnames a Turnstile token may come from (subdomains included). Add the production domain
+   * when it is known – keep the list identical to the Turnstile widget's domains
+   * (`npm run turnstile -- show` compares them).
    */
   allowedHostnames: ['localhost'],
   /** Accent colour of the long-text blocks in the notification email (brand orange). */

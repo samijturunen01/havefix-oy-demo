@@ -21,7 +21,9 @@ export const PATTERNS = [
   { name: 'Slack token', re: /\bxox[abprs]-[0-9A-Za-z-]{10,}/ },
   { name: 'AWS access key id', re: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
-  { name: 'secret-looking assignment', re: /\b[A-Z0-9_]*(?:SECRET|PASSWORD|PASSWD|PRIVATE_KEY|CLIENT_SECRET|ACCESS_TOKEN|SERVICE_ROLE)[A-Z0-9_]*\s*[:=]\s*['"]?[A-Za-z0-9/+_\-.]{12,}/ },
+  // Turnstile secrets are about 35 characters; the public site keys (same prefix) are about 24.
+  { name: 'Cloudflare Turnstile secret key', re: /\b0x4[A-Za-z0-9_-]{30,}\b/ },
+  { name: 'secret-looking assignment', re: /\b[A-Z0-9_]*(?:SECRET|PASSWORD|PASSWD|PRIVATE_KEY|CLIENT_SECRET|ACCESS_TOKEN|API_TOKEN|SERVICE_ROLE)[A-Z0-9_]*\s*[:=]\s*['"]?[A-Za-z0-9/+_\-.]{12,}/ },
   { name: 'public (VITE_) variable named like a secret', re: /\bVITE_[A-Z0-9_]*(?:SECRET|PASSWORD|PRIVATE|SERVICE_ROLE)[A-Z0-9_]*/ },
 ]
 
