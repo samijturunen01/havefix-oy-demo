@@ -74,6 +74,9 @@ Phase 13–14 – deployment and handover.
 - `.display` line-height is 1.0, so Finnish Ä/Ö dots never touch the line above.
 - The Diamond component uses screen-pixel dot spacing (`dotGap`). `pathLength` does not work with
   `vector-effect: non-scaling-stroke` in Chrome.
+- Scroll reveals hide only blocks that start below the fold, and unveil them with a clip-path wipe
+  and a rise, never with opacity. axe scrolls elements into view while checking, and a fade would
+  then read as low contrast (this made CI flaky once).
 
 ## Known issues / to confirm
 

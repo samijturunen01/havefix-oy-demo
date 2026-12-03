@@ -23,26 +23,39 @@ const mobileLink = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'text-orange' : 'text-white'
   }`
 
-/** Reveals [data-reveal] blocks once they scroll into view (CSS hides them only when JS runs). */
+/**
+ * Scroll reveals for [data-reveal] blocks. Only blocks that start below the fold are hidden
+ * (data-reveal-pending) and glide in when scrolled to; anything visible at load is never hidden or
+ * animated, so the first view never waits for JavaScript and nothing is mid-fade when read.
+ */
 function useScrollReveal(pathname: string) {
   useEffect(() => {
     const items = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-revealed])'))
     if (!items.length) return
-    if (!('IntersectionObserver' in window)) {
-      items.forEach((el) => el.setAttribute('data-revealed', ''))
-      return
+    const fold = window.innerHeight * 0.92
+    const below = items.filter((el) => el.getBoundingClientRect().top > fold)
+    items.forEach((el) => {
+      if (!below.includes(el)) el.setAttribute('data-revealed', '')
+    })
+    if (!below.length || !('IntersectionObserver' in window)) return
+    const reveal = (el: Element) => {
+      el.removeAttribute('data-reveal-pending')
+      el.setAttribute('data-revealed', 'scroll')
     }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
-          entry.target.setAttribute('data-revealed', '')
+          reveal(entry.target)
           observer.unobserve(entry.target)
         }
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
     )
-    items.forEach((el) => observer.observe(el))
+    below.forEach((el) => {
+      el.setAttribute('data-reveal-pending', '')
+      observer.observe(el)
+    })
     return () => observer.disconnect()
   }, [pathname])
 }

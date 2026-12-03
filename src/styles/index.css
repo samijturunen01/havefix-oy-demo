@@ -339,15 +339,20 @@ html.js .situation-panel {
   animation: hf-panel 0.45s var(--ease-gloss) both;
 }
 
-/* Scroll reveals (an IntersectionObserver in the layout adds data-revealed); without JS everything is simply visible. */
-html.js [data-reveal]:not([data-revealed]) {
-  opacity: 0;
-  transform: translateY(24px);
+/*
+ * Scroll reveals (src/layout/Layout.tsx): only blocks below the fold are marked pending, and they
+ * are unveiled with a wipe + rise – never with opacity, so text contrast is never reduced, not even
+ * mid-animation. Without JS, or if the app never boots, everything is simply visible.
+ */
+html.js [data-reveal-pending] {
+  clip-path: inset(-2rem -2rem 100% -2rem);
+  transform: translateY(28px);
 }
-[data-reveal] {
+[data-reveal][data-revealed='scroll'] {
+  clip-path: inset(-2rem);
   transition:
-    opacity 0.8s var(--ease-gloss),
-    transform 0.8s var(--ease-gloss);
+    clip-path 0.9s var(--ease-gloss),
+    transform 0.9s var(--ease-gloss);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -359,8 +364,8 @@ html.js [data-reveal]:not([data-revealed]) {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  html.js [data-reveal]:not([data-revealed]) {
-    opacity: 1;
+  html.js [data-reveal-pending] {
+    clip-path: none;
     transform: none;
   }
 }
