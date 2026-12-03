@@ -88,33 +88,35 @@ export interface SiteConfig {
 }
 
 export const site = {
-  name: 'Havefix Oy',
+  name: 'Autofiksaamo Havefix',
   package: 'apollo',
   mode: 'demo',
   defaultLocale: 'fi',
   locales: ['fi'],
   deployment: {
     repository: 'havefix-oy-demo',
-    githubOwner: '',
+    githubOwner: 'samijturunen01',
     productionUrl: '',
   },
+  // Sources and verification status: docs/CONTENT_SOURCES.md. Phone and email come from public
+  // directory listings and must be confirmed by the customer before production.
   business: {
-    legalName: '',
-    businessId: '',
-    phone: '',
-    email: '',
-    address: { street: '', postalCode: '', city: '', country: 'FI' },
-    areaServed: [],
-    sameAs: [],
-    schemaType: 'LocalBusiness',
+    legalName: 'Havefix Oy',
+    businessId: '3449832-9',
+    phone: '050 369 4790',
+    email: 'autofiksaamohavefix@gmail.com',
+    address: { street: 'Wahlforssinkatu 1', postalCode: '80100', city: 'Joensuu', country: 'FI' },
+    areaServed: ['Joensuu'],
+    sameAs: ['https://www.facebook.com/p/Autofiksaamo-Havefix-Oy-61560478377741/'],
+    schemaType: 'AutoWash',
   },
   seo: {
-    titleTemplate: '%s | Havefix Oy',
-    ogImage: '',
-    ogImageAlt: '',
+    titleTemplate: '%s | Autofiksaamo Havefix',
+    ogImage: 'images/og.jpg',
+    ogImageAlt: 'Autofiksaamo Havefix – pesu, sisäpuhdistus, kiillotus ja mainosteippaus Joensuussa',
   },
   forms: {
-    recaptchaAction: 'contact',
+    recaptchaAction: 'tarjous',
   },
   integrations: {
     analytics: { selected: false, provider: 'ga4' },
@@ -122,6 +124,6 @@ export const site = {
     payments: { selected: false, provider: '' },
   },
   performance: {
-    preloadFonts: [],
+    preloadFonts: ['^big-shoulders-display-latin-wght-normal', '^schibsted-grotesk-latin-wght-normal'],
   },
 } satisfies SiteConfig as SiteConfig

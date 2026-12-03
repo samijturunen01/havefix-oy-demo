@@ -1,1 +1,167 @@
-{}
+{
+  "havefix-piha": {
+    "width": 1280,
+    "height": 2344,
+    "widths": [
+      480,
+      720,
+      960,
+      1280
+    ],
+    "fallback": 960
+  },
+  "havefix-toimitila": {
+    "width": 2000,
+    "height": 901,
+    "widths": [
+      640,
+      960,
+      1440,
+      2000
+    ],
+    "fallback": 960
+  },
+  "kiillotus-kone": {
+    "width": 2000,
+    "height": 1333,
+    "widths": [
+      640,
+      960,
+      1280,
+      1600,
+      2000
+    ],
+    "fallback": 960
+  },
+  "kiillotus-konepaa": {
+    "width": 1600,
+    "height": 1060,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "painepesu": {
+    "width": 1400,
+    "height": 1340,
+    "widths": [
+      480,
+      800,
+      1200,
+      1400
+    ],
+    "fallback": 800
+  },
+  "vaahtopesu": {
+    "width": 1600,
+    "height": 1067,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "vanne-harja": {
+    "width": 1600,
+    "height": 1067,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "istuin-puhdistus": {
+    "width": 1600,
+    "height": 1060,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "kojelauta": {
+    "width": 1600,
+    "height": 899,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "vesihelmet": {
+    "width": 1600,
+    "height": 1067,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "teippaus": {
+    "width": 1600,
+    "height": 1067,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "teippaus-halli": {
+    "width": 1600,
+    "height": 1067,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "moottoripyora": {
+    "width": 1600,
+    "height": 1067,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "vene": {
+    "width": 1600,
+    "height": 1067,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "fallback": 800
+  },
+  "loskatie": {
+    "width": 1200,
+    "height": 1315,
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "fallback": 800
+  }
+}
