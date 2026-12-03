@@ -1,4 +1,4 @@
-import { ArrowDown, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Diamond } from '../components/Diamond'
@@ -6,9 +6,9 @@ import { QuoteForm } from '../components/QuoteForm'
 import { LocationFacts, MapEmbed, MapLinks, PageHeader } from '../components/sections'
 import { SectionTitle } from '../components/ui'
 import type { FormValues } from '../core/forms/types'
-import { EmailLink, PhoneLink } from '../core/media/links'
+import { ctaClick, EmailLink, ExternalLink, PhoneLink } from '../core/media/links'
 import { SectionLink } from '../core/routing/links'
-import { company } from '../data/company'
+import { company, links } from '../data/company'
 import { SERVICE_OPTIONS, VEHICLE_OPTIONS } from '../forms'
 
 /** ?palvelu=…&ajoneuvo=… from the service pages and the situation chooser – only known values. */
@@ -85,6 +85,23 @@ export function ContactPage() {
                   <Mail aria-hidden="true" className="size-5 flex-none text-orange" />
                   {company.email}
                 </EmailLink>
+                <p className="eyebrow mt-8 text-steel">WhatsApp</p>
+                <ExternalLink
+                  href={links.whatsapp}
+                  className="mt-2 flex items-center gap-2.5 text-lg font-semibold hover:text-orange"
+                  onClick={ctaClick('contact_aside', 'whatsapp')}
+                >
+                  <MessageCircle aria-hidden="true" className="size-5 flex-none text-orange" />
+                  Lähetä viesti WhatsAppissa
+                </ExternalLink>
+                <p className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-6 text-sm">
+                  <ExternalLink href={links.facebook} className="link-line text-white" onClick={ctaClick('contact_aside', 'facebook')}>
+                    Facebook
+                  </ExternalLink>
+                  <ExternalLink href={links.instagram} className="link-line text-white" onClick={ctaClick('contact_aside', 'instagram')}>
+                    Instagram
+                  </ExternalLink>
+                </p>
               </div>
               <div className="bg-paper p-7 md:p-9">
                 <h2 className="text-lg font-bold">Mitä tarjouspyynnön jälkeen?</h2>

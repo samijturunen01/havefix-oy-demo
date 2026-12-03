@@ -25,6 +25,8 @@ export const company = {
   hoursShort: 'Ma–pe 8–16',
   /** Google Business Profile attribute. */
   accessibleEntrance: true,
+  /** Facebook: opening party on 21.9.2024 (event on the page, thank-you post 24.9.2024). */
+  openingParty: 'syyskuussa 2024',
   geo: { lat: 62.6178089, lng: 29.767188 },
 } as const
 
@@ -34,7 +36,11 @@ const placeId = 'ChIJVZ_vxYqHm0YRfZLpvtRibv4'
 const query = encodeURIComponent(`Havefix Oy, ${fullAddress}`)
 
 export const links = {
+  /** Facebook page and Instagram handle: verified on the Facebook page's contact info, 3.12.2026. */
   facebook: 'https://www.facebook.com/p/Autofiksaamo-Havefix-Oy-61560478377741/',
+  instagram: 'https://www.instagram.com/autofiksaamohavefix/',
+  /** WhatsApp number +358 50 369 4790 (Facebook contact info) – same as the phone number. */
+  whatsapp: 'https://wa.me/358503694790',
   googleReviews: `https://search.google.com/local/reviews?placeid=${placeId}`,
   googleMaps: `https://www.google.com/maps/search/?api=1&query=${query}&query_place_id=${placeId}`,
   directions: `https://www.google.com/maps/dir/?api=1&destination=${query}&destination_place_id=${placeId}`,

@@ -174,6 +174,12 @@ function Footer() {
             <ExternalLink href={links.facebook} className="link-line text-white">
               Facebook
             </ExternalLink>
+            <ExternalLink href={links.instagram} className="link-line text-white">
+              Instagram
+            </ExternalLink>
+            <ExternalLink href={links.whatsapp} className="link-line text-white" onClick={ctaClick('footer', 'whatsapp')}>
+              WhatsApp
+            </ExternalLink>
             <ExternalLink href={links.googleReviews} className="link-line text-white">
               Google-arvostelut
             </ExternalLink>

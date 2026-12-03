@@ -98,8 +98,8 @@ export const site = {
     githubOwner: 'samijturunen01',
     productionUrl: '',
   },
-  // Sources and verification status: docs/CONTENT_SOURCES.md. Phone and email come from public
-  // directory listings and must be confirmed by the customer before production.
+  // Sources and verification status: docs/CONTENT_SOURCES.md. Phone and email are verified on
+  // Havefix's own Facebook page (contact info and the opening post) and on Google/Fonecta.
   business: {
     legalName: 'Havefix Oy',
     businessId: '3449832-9',
@@ -107,7 +107,7 @@ export const site = {
     email: 'autofiksaamohavefix@gmail.com',
     address: { street: 'Wahlforssinkatu 1', postalCode: '80100', city: 'Joensuu', country: 'FI' },
     areaServed: ['Joensuu'],
-    sameAs: ['https://www.facebook.com/p/Autofiksaamo-Havefix-Oy-61560478377741/'],
+    sameAs: ['https://www.facebook.com/p/Autofiksaamo-Havefix-Oy-61560478377741/', 'https://www.instagram.com/autofiksaamohavefix/'],
     schemaType: 'AutoWash',
   },
   seo: {

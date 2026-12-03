@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { googleRating, reviews } from '../../src/data/company'
+import { priceList } from '../../src/data/prices'
 import { services } from '../../src/data/services'
 import { openNav, pages, ready, trackErrors, url } from '../starter/helpers'
 
@@ -113,6 +114,41 @@ test('every page is reachable from the footer or the main navigation', async ({ 
   for (const route of pages) {
     expect(hrefs.some((h) => h.replace(/\/$/, '').endsWith(route.path.replace(/\/$/, '')))).toBe(true)
   }
+})
+
+test('the published price list is shown with its date and VAT note, and service pages link to it', async ({ page }) => {
+  await page.goto(url('/palvelut'))
+  await ready(page)
+  const prices = page.locator('#hinnasto')
+  for (const group of priceList.groups) {
+    for (const item of group.items) await expect(prices).toContainText(item.name)
+  }
+  await expect(prices).toContainText(priceList.published)
+  await expect(prices).toContainText('25,5 %')
+
+  for (const s of services.filter((x) => x.prices?.length)) {
+    await page.goto(url(s.path))
+    await ready(page)
+    await expect(page.getByText('Hinnat alkaen')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Koko hinnasto' })).toHaveAttribute('href', /\/palvelut#hinnasto$/)
+  }
+})
+
+test('WhatsApp, Facebook and Instagram are linked on the contact page', async ({ page }) => {
+  await page.goto(url('/yhteystiedot'))
+  await ready(page)
+  const aside = page.locator('aside[aria-label="Yhteystiedot"]')
+  await expect(aside.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/358503694790')
+  await expect(aside.getByRole('link', { name: /Facebook/ })).toHaveAttribute('href', /facebook\.com/)
+  await expect(aside.getByRole('link', { name: /Instagram/ })).toHaveAttribute('href', /instagram\.com\/autofiksaamohavefix/)
+})
+
+test('the home page shows Havefix work photos', async ({ page }) => {
+  await page.goto(url('/'))
+  await ready(page)
+  const gallery = page.locator('section[aria-labelledby="tyot-otsikko"]')
+  await expect(gallery.locator('figure')).toHaveCount(6)
+  await expect(gallery).toContainText('Rekisterikilvet on sumennettu')
 })
 
 test('the 404 page offers a way forward', async ({ page }) => {

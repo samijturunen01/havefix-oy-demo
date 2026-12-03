@@ -1,10 +1,11 @@
 import { ArrowRight, Bike, Clock, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
 import { Link } from 'react-router'
 import { Diamond } from '../components/Diamond'
-import { ClosingCta, LocationFacts, MapLinks, ProcessSteps, ReviewsSection, ServiceIndex, SituationChooser } from '../components/sections'
+import { ClosingCta, LocationFacts, MapLinks, ProcessSteps, ReviewsSection, ServiceIndex, SituationChooser, WorkGallery } from '../components/sections'
 import { CallLink, Eyebrow, QuoteLink, SectionTitle, Stars } from '../components/ui'
 import { ResponsiveImage } from '../core/media/ResponsiveImage'
 import { company, fi, googleRating } from '../data/company'
+import { euro, priceById } from '../data/prices'
 
 const FACTS = [
   { icon: Sparkles, title: 'Kiilto ja puhtaus', text: 'Kiillotus, kovavahaus, pesu, sisäpuhdistus ja otsonointi.' },
@@ -25,8 +26,8 @@ export function HomePage() {
               Kiillotus, pinnoitteet ja sisäpuhdistus <span className="text-orange">Joensuussa</span>
             </h1>
             <p className="hero-rise mt-6 max-w-xl text-lg leading-relaxed text-mist md:text-xl">
-              Perinteikäs autofiksaamo Wahlforssinkadulla. Autosi saa kiiltonsa ja suojansa takaisin – samoin moottoripyörät, kypärät ja pienet veneet. Yrityksille
-              myös mainosteippaukset.
+              Perinteikäs autofiksaamo Wahlforssinkadulla. Autosi saa kiiltonsa ja suojansa takaisin – samoin moottoripyörät, kypärät ja pienet veneet. Lisäksi
+              teippaukset ja ikkunoiden tummennukset.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <QuoteLink location="hero" />
@@ -90,11 +91,16 @@ export function HomePage() {
               id="palvelut-otsikko"
               eyebrow="Palvelut"
               title="Mitä fiksataan?"
-              lead="Kuusi palvelua, yksi osoite. Valitse palvelu ja lue, mitä siihen kuuluu – tai pyydä tarjous suoraan."
+              lead="Kuusi palveluryhmää, yksi osoite. Valitse palvelu ja lue, mitä siihen kuuluu – tai pyydä tarjous suoraan."
             />
-            <Link to="/palvelut" className="link-line inline-flex flex-none items-center gap-2 font-semibold">
-              Kaikki palvelut <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
+            <div className="flex flex-none flex-wrap gap-x-8 gap-y-3">
+              <Link to="/palvelut" className="link-line inline-flex items-center gap-2 font-semibold">
+                Kaikki palvelut <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+              <Link to="/palvelut#hinnasto" className="link-line inline-flex items-center gap-2 font-semibold">
+                Hinnasto – pesu alk. {euro(priceById('ulkopesu-ha').from)} <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
           </div>
           <div className="mt-12 md:mt-16">
             <ServiceIndex />
@@ -105,6 +111,8 @@ export function HomePage() {
       <SituationChooser />
 
       <ReviewsSection />
+
+      <WorkGallery />
 
       {/* PREMISES – the authentic photo of the sign makes the place easy to recognise. */}
       <section aria-labelledby="sijainti-otsikko" className="relative overflow-hidden bg-ink text-white">

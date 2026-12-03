@@ -15,7 +15,7 @@ export const SERVICE_OPTIONS = [
   { value: 'pesu-ja-sisapuhdistus', label: 'Pesu ja sisäpuhdistus' },
   { value: 'otsonointi', label: 'Otsonointi (hajunpoisto)' },
   { value: 'kiveniskut', label: 'Kiveniskujen korjaus' },
-  { value: 'mainosteippaus', label: 'Mainosteippaus' },
+  { value: 'mainosteippaus', label: 'Mainosteippaus, suojakalvo tai tummennus' },
   { value: 'muu', label: 'Muu tai en ole varma' },
 ] as const
 

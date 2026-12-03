@@ -1,9 +1,10 @@
 /**
  * General questions for /usein-kysyttya (service-specific questions live in services.ts).
- * Answers state only verified facts (hours, address, services) or general guidance; no response
- * times, prices or durations are promised because they are not public.
+ * Answers state only verified facts (hours, address, services, the published starting prices) or
+ * general guidance; no response times or durations are promised because they are not public.
  */
 import { company, fullAddress } from './company'
+import { euro, priceById } from './prices'
 
 export interface FaqItem {
   question: string
@@ -25,19 +26,23 @@ export const faqGroups: readonly FaqGroup[] = [
     items: [
       {
         question: 'Paljonko fiksaus maksaa?',
-        answer:
-          'Hinta riippuu ajoneuvon koosta ja kunnosta sekä siitä, mitä haluat tehtävän. Siksi Havefixillä ei ole kiinteää hinnastoa verkossa: lähetä tarjouspyyntö tai soita, niin saat hinnan juuri sinun ajoneuvollesi ennen kuin mitään sovitaan.',
-        link: { label: 'Pyydä tarjous', to: '/yhteystiedot#tarjouspyynto' },
+        answer: `Havefixin hinnasto on alkaen-hinnasto: esimerkiksi henkilöauton ulkopesu alkaen ${euro(priceById('ulkopesu-ha').from)}, sisäpuhdistus alkaen ${euro(priceById('sisapuhdistus-ha').from)} ja yhden vuoden pinnoite alkaen ${euro(priceById('pinnoite-1v').from)}. Lopullinen hinta riippuu ajoneuvon koosta ja kunnosta sekä työn laajuudesta, joten saat tarkan hinnan tarjouksena ennen kuin mitään sovitaan.`,
+        link: { label: 'Katso hinnasto', to: '/palvelut#hinnasto' },
       },
       {
         question: 'Miten varaan ajan?',
-        answer: `Soita numeroon ${company.phone} arkisin ${company.hoursShort.toLowerCase()} tai lähetä tarjouspyyntö lomakkeella. Työn sisältö ja sopiva aika sovitaan yhdessä.`,
+        answer: `Soita numeroon ${company.phone} arkisin ${company.hoursShort.toLowerCase()}, lähetä viesti WhatsAppissa samaan numeroon tai täytä tarjouspyyntö lomakkeella. Työn sisältö ja sopiva aika sovitaan yhdessä.`,
         link: { label: 'Yhteystiedot', to: '/yhteystiedot' },
       },
       {
         question: 'Kauanko fiksaus kestää?',
         answer:
           'Kesto riippuu palvelusta ja ajoneuvon kunnosta: pesu on nopeampi kuin perusteellinen sisäpuhdistus, kiillotus tai pinnoitus. Kysy arvio kestosta tarjouksen yhteydessä, niin voit suunnitella päiväsi.',
+      },
+      {
+        question: 'Saako Havefixiltä lahjakortin?',
+        answer: 'Kyllä. Lahjakortin saa haluamallesi summalle, ja sen voi noutaa fiksaamolta. Sopivan paketin voi myös räätälöidä yhdessä.',
+        link: { label: 'Lahjakortti', to: '/yritys' },
       },
       {
         question: 'Mitä tietoja tarjouspyyntöön kannattaa laittaa?',
@@ -53,13 +58,13 @@ export const faqGroups: readonly FaqGroup[] = [
       {
         question: 'Fiksaatteko muitakin kuin henkilöautoja?',
         answer:
-          'Kyllä. Autojen lisäksi Havefix fiksaa moottoripyöriä ja alle 6-metrisiä veneitä, ja pinnoitteita tehdään myös moottoripyöriin ja kypäriin.',
+          'Kyllä. Autojen lisäksi Havefix fiksaa moottoripyöriä, pesee ja vahaa alle 6-metrisiä veneitä kuomuineen, ja pinnoitteita tehdään myös moottoripyöriin ja kypäriin.',
         link: { label: 'Moottoripyörät, kypärät ja veneet', to: '/palvelut/moottoripyorat-ja-veneet' },
       },
       {
-        question: 'Teettekö mainosteippauksia yrityksille?',
-        answer: 'Kyllä, mainosteippaus kuuluu Havefixin palveluihin. Kerro tarjouspyynnössä ajoneuvosta ja siitä, millainen logo tai aineisto sinulla on.',
-        link: { label: 'Mainosteippaus', to: '/palvelut/mainosteippaus' },
+        question: 'Teettekö mainosteippauksia ja ikkunoiden tummennuksia?',
+        answer: 'Kyllä. Havefix tekee yritysautojen mainosteippauksia, suojateippauksia ja ikkunoiden tummennuksia. Kerro tarjouspyynnössä ajoneuvosta ja siitä, mitä toivot.',
+        link: { label: 'Teippaukset ja tummennukset', to: '/palvelut/mainosteippaus' },
       },
       {
         question: 'Mitä kiillotus ei korjaa?',

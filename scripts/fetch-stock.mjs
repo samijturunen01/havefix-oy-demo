@@ -7,7 +7,7 @@
  */
 import fs from 'node:fs/promises'
 
-const ids = [6870296, 5233259, 5233285, 4218867, 6873177, 10126663, 10126665, 4513031, 14367424]
+const ids = [6870296, 6873177, 4513031]
 await fs.mkdir('source-assets/stock', { recursive: true })
 for (const id of ids) {
   const file = `source-assets/stock/pexels-${id}.jpg`

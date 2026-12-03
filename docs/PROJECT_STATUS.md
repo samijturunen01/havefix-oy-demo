@@ -21,7 +21,9 @@ continue from this file alone._
 - Always mine the Google Business Profile (photos, description, hours, reviews). Reviews may be
   used on the site, but **only positive, genuine reviews**, quoted verbatim. If a company had only
   negative reviews, none would be shown. (The user added these rules to Prompt.md §2/§6 on 3.12.2026.)
-- The Facebook page cannot be fetched automatically; the user downloaded the logo manually.
+- The Facebook page is login-walled for plain fetching, but it can be read in the user's logged-in
+  Chrome through Claude in Chrome (done 3.12.2026: contact info, price list, posts, 105 photos).
+  The user approved all resulting changes to the demo.
 
 ## Conversion strategy
 
@@ -48,7 +50,12 @@ Phase 13–14 – deployment and handover.
 ## Completed
 
 - Research (`docs/CONTENT_SOURCES.md`), brand assets (logo trace, favicon, OG image), image
-  pipeline (2 authentic + 9 stock).
+  pipeline (2 Google + 13 Facebook authentic photos, 3 stock).
+- Facebook update (3.12.2026): published price list (Palvelut → `#hinnasto`, "Hinnat alkaen" on
+  service pages, FAQ), work gallery on the home page, authentic photos on five service pages,
+  window tinting and protective films added to the wrap page ("Teippaukset ja tummennukset"),
+  verified boat services (washes, waxing, canopy), gift cards and the opening on the company page,
+  WhatsApp/Facebook/Instagram links, confirmed e-mail, Instagram in `sameAs`.
 - Pages: home, `/palvelut`, six service pages, `/yritys`, `/usein-kysyttya`, `/yhteystiedot`
   (quote form with `?palvelu=&ajoneuvo=` pre-fill, click-to-load map, Maps links), 404.
 - Layout: sticky header, mobile menu, footer with the demo notice, mobile action bar, scroll
@@ -65,10 +72,16 @@ Phase 13–14 – deployment and handover.
 
 - Header shows the wordmark without the diamond (it reads better at 44 px); the footer and 404
   page use the full lockup.
-- No visible prices (not public); "Näin hinta muodostuu" explains the quote approach instead.
-- No people are named (directory data conflicts).
-- Stock photos only on service pages; authentic photos on the home and company pages. The footer
-  states that some photos are illustrative.
+- Prices: Havefix's own Facebook price list (7.3.2025) is shown as starting prices with the date
+  and VAT note; the exact price still comes by quote ("Näin hinta tarkentuu"). The unfinished
+  SumUp shop is not linked, and its differing polishing price is listed for confirmation.
+- No people are named (directory data conflicts; Facebook posts are signed by first names only).
+- Authentic photos wherever one exists; captions name the type of work only. Number plates and the
+  boat's registration code are blurred in the source files. Three stock photos remain (stone
+  chips, motorcycle, water beading); the footer states that some photos are illustrative.
+- Rally reports on the Facebook page are not used (sponsorship or hobby is not stated).
+- The wrap form option keeps its value `mainosteippaus` (Apps Script mirror) but is labelled
+  "Mainosteippaus, suojakalvo tai tummennus".
 - The quote form remounts with `initialValues` after hydration when the URL has a known
   `palvelu`/`ajoneuvo`; unknown values are ignored.
 - `.display` line-height is 1.0, so Finnish Ä/Ö dots never touch the line above.
@@ -80,23 +93,24 @@ Phase 13–14 – deployment and handover.
 
 ## Known issues / to confirm
 
-- E-mail `autofiksaamohavefix@gmail.com` is unconfirmed (search summary only).
-- Boats (< 6 m) and boat winter storage come from Facebook snippets only.
+- The price list is from 7.3.2025; confirm it is current (the SumUp shop says myllytys 70 €).
+- The boat length limit (< 6 m) and boat winter storage come from Facebook search snippets only;
+  boat washing, waxing and canopy treatment are verified.
 - Logo traced from a 960 px image; ask for the vector original.
-- Kiveniskut and Mainosteippaus use stock photos that should be replaced first
-  (`docs/IMAGE_REPLACEMENT_LIST.md`).
+- Kiveniskut still uses a stock photo that shows polishing; replace it first
+  (`docs/IMAGE_REPLACEMENT_LIST.md`). Facebook photos are at most about 2048 px; ask for originals.
 - Refresh the Google rating and reviews before production (checked 3.12.2026).
 
 ## Asset permissions
 
-Company logo and the company's own Google Business Profile photos are covered by the user's
-authorisation for the demo. Stock: Pexels licence. The reviewer's photo is excluded. See
+Company logo and the company's own Google Business Profile and Facebook photos are covered by the
+user's authorisation for the demo. Stock: Pexels licence. The reviewer's photo is excluded. See
 `docs/ASSET_PROVENANCE.md`.
 
 ## Testing status
 
-`npm run validate` is green: lint, typecheck, 82 unit tests, build (11 routes + 404), dist check,
-secret scan, and 141 Playwright tests (1 skipped) – axe WCAG 2.2 AA on every page, 360/390/768/
+`npm run validate` is green (3.12.2026, after the Facebook update): lint, typecheck, 82 unit
+tests, build (11 routes + 404), dist check, secret scan, and 147 Playwright tests (1 skipped) – axe WCAG 2.2 AA on every page, 360/390/768/
 1024/1440 overflow, routing, forms, privacy, SEO, intro, production preview and the customer tests.
 Visual QA was done at 360/390/1440 with `scripts/qa-screenshots.mjs`.
 

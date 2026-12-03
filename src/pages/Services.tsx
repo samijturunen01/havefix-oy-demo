@@ -1,10 +1,12 @@
 import { ArrowRight, Bike, Car, HardHat, Ruler, Sailboat, Sparkles, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 import { Diamond } from '../components/Diamond'
-import { ClosingCta, PageHeader, ProcessSteps } from '../components/sections'
+import { ClosingCta, PageHeader, PriceTable, ProcessSteps } from '../components/sections'
 import { CallLink, Eyebrow, QuoteLink, SectionTitle } from '../components/ui'
 import { track } from '../core/analytics'
+import { SectionLink } from '../core/routing/links'
 import { ResponsiveImage } from '../core/media/ResponsiveImage'
+import { priceList } from '../data/prices'
 import { services } from '../data/services'
 
 const PRICE_FACTORS = [
@@ -28,10 +30,13 @@ export function ServicesPage() {
         crumbs={[{ label: 'Etusivu', to: '/' }, { label: 'Palvelut' }]}
         eyebrow="Palvelut"
         title="Palvelut autolle, pyörälle ja veneelle"
-        lead="Havefix kiillottaa, pinnoittaa ja puhdistaa – ja korjaa kiveniskut sekä teippaa yritysten autot. Valitse palvelu ja lue, mitä siihen kuuluu."
+        lead="Havefix kiillottaa, pinnoittaa ja puhdistaa – ja korjaa kiveniskut, teippaa ja tummentaa ikkunat. Valitse palvelu ja lue, mitä siihen kuuluu, tai katso hinnasto."
       >
         <QuoteLink location="services_header" />
         <CallLink location="services_header" />
+        <SectionLink to="/palvelut#hinnasto" className="btn btn-ghost">
+          Hinnasto
+        </SectionLink>
       </PageHeader>
 
       <section aria-label="Kaikki palvelut" className="on-light bg-paper py-16 md:py-24">
@@ -71,27 +76,33 @@ export function ServicesPage() {
         </ul>
       </section>
 
-      {/* HOW THE PRICE IS FORMED – answers the first question before it is asked. */}
-      <section aria-labelledby="hinta-otsikko" className="relative overflow-hidden bg-ink py-20 text-white md:py-28">
+      {/* PRICE LIST – Havefix's own published starting prices, plus what moves the final price. */}
+      <section id="hinnasto" aria-labelledby="hinta-otsikko" className="relative scroll-mt-24 overflow-hidden bg-ink py-20 text-white md:py-28">
         <Diamond className="pointer-events-none absolute -top-48 -right-48 size-[34rem] text-white/[0.05]" />
-        <div className="container-x relative grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <div className="container-x relative">
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <SectionTitle
               id="hinta-otsikko"
-              eyebrow="Hinnoittelu"
-              title="Näin hinta muodostuu"
-              lead="Jokainen ajoneuvo on erilainen, joten Havefixillä ei ole kiinteää verkkohinnastoa. Saat hinnan omalle ajoneuvollesi tarjouksena ennen kuin mitään sovitaan."
+              eyebrow="Hinnasto"
+              title="Hinnat alkaen"
+              lead={`Havefixin julkaisema hinnasto (${priceList.published}). ${priceList.vatNote} Lopullinen hinta riippuu ajoneuvosta ja työn laajuudesta – saat sen tarjouksena ennen kuin mitään sovitaan.`}
               tone="dark"
             />
-            <div className="mt-9">
+            <div className="flex-none">
               <QuoteLink location="services_price">Pyydä hinta ajoneuvollesi</QuoteLink>
             </div>
           </div>
-          <ul className="grid gap-px self-start overflow-hidden sm:grid-cols-2 lg:col-span-7">
+          <div className="mt-12 md:mt-16">
+            <PriceTable />
+          </div>
+          <p className="mt-6 text-sm text-steel">Lahjakortin saa haluamallesi summalle – kysy fiksaamolta.</p>
+
+          <h3 className="display mt-16 text-3xl md:mt-20 md:text-4xl">Näin hinta tarkentuu</h3>
+          <ul className="mt-8 grid gap-px overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
             {PRICE_FACTORS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="bg-coal p-6 md:p-8" data-reveal>
                 <Icon aria-hidden="true" className="size-7 text-orange" strokeWidth={1.7} />
-                <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                <h4 className="mt-5 text-xl font-bold">{title}</h4>
                 <p className="mt-2 leading-relaxed text-mist">{text}</p>
               </li>
             ))}

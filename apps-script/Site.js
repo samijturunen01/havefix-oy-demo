@@ -35,7 +35,7 @@ var SITE = {
         'pesu-ja-sisapuhdistus': 'Pesu ja sisäpuhdistus',
         otsonointi: 'Otsonointi (hajunpoisto)',
         kiveniskut: 'Kiveniskujen korjaus',
-        mainosteippaus: 'Mainosteippaus',
+        mainosteippaus: 'Mainosteippaus, suojakalvo tai tummennus',
         muu: 'Muu tai en ole varma',
       },
     },

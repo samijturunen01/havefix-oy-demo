@@ -24,19 +24,45 @@ re-downloadable with `node scripts/fetch-stock.mjs`). Only resized derivatives a
 
 A photo attached to a customer review on the same listing is the reviewer's and is **not used**.
 
+## Authentic photos (Havefix's own Facebook page)
+
+Source: <https://www.facebook.com/p/Autofiksaamo-Havefix-Oy-61560478377741/> → Kuvat, photos posted
+by the page itself (company photographs, covered by the user's authorisation – Master Prompt §8).
+Saved 3.12.2026 at the largest size Facebook serves (about 2048 px on the long side) from the
+user's logged-in Chrome. Files: `source-assets/original/facebook/havefix-fb-*.jpg`. **Number plates
+and the boat's registration code were blurred in these files before they entered the repository.**
+No people are visible. Captions name only the type of work, never the customer.
+
+| Image name | Source file | Facebook post | Description | Usage |
+|---|---|---|---|---|
+| `tyo-opel-kiilto` | `havefix-fb-opel-konepelti.jpg` | 3.12.2024 ("punaista väriä … hohtavampaan kuosiin") | Red Opel Astra bonnet after polishing, in the hall | Kiillotus page, service lists |
+| `tyo-volvo-v40` | `havefix-fb-volvo-v40.jpg` (plate blurred) | 23.7.2024 round-up | Glossy black Volvo V40 in the hall | Pinnoitteet page |
+| `tyo-xc90-sisatila` | `havefix-fb-volvo-xc90-sisatila.jpg` | 23.7.2024 round-up | Volvo XC90 front interior after cleaning | Puhdistus page |
+| `tyo-xc90-istuimet` | `havefix-fb-volvo-xc90-istuimet.jpg` | 23.7.2024 round-up | Volvo XC90 leather seats | Home gallery |
+| `tyo-takaistuin` | `havefix-fb-takaistuin.jpg` | 9.11.2024 | Cleaned fabric rear seat | Puhdistus detail |
+| `tyo-teippaus-pakettiauto` | `havefix-fb-pakettiauto-teippaus.jpg` (plate blurred) | June 2024 round-up (wraps, tints) | Orange van in the hall, film offcuts and a heat gun on the floor | Teippaukset page |
+| `tyo-pakettiauto-sivu` | `havefix-fb-pakettiauto-sivu.jpg` | June 2024 round-up | Same van from the side, tinted windows | Home gallery |
+| `tyo-juomakaappi` | `havefix-fb-juomakaappi.jpg` | 5.7.2024 ("juomakaappi firman väreihin") | Drinks cabinet wrapped in Havefix colours and logo | Teippaukset detail |
+| `tyo-vene` | `havefix-fb-vene.jpg` (registration code blurred) | 16.10.2024 (boat washes and waxing) | White boat on its trailer in the hall | Moottoripyörät ja veneet page, home gallery |
+| `tyo-nissan` | `havefix-fb-nissan.jpg` (plate blurred) | 28.6.2024 round-up | Glossy black Nissan in the wash bay | Home gallery |
+| `tyo-camaro` | `havefix-fb-camaro.jpg` (plate blurred) | 23.7.2024 round-up | Red and black Chevrolet Camaro under the canopy | Home gallery |
+| `tyo-mercedes-konsoli` | `havefix-fb-mercedes-konsoli.jpg` | 28.6.2024 round-up | Mercedes-Benz centre console and seats | Home gallery |
+| `lahjakortti` | `havefix-fb-lahjakortti.jpg` | 15.12.2024 | Havefix gift card | Company page |
+| – | `havefix-fb-hinnasto-2025.jpg` | 7.3.2025 | Price list image | Not published; source for `src/data/prices.ts` |
+
+The other ~90 photos of the page were reviewed but not stored in the repository. Many show
+readable number plates, are near-duplicates, or carry emoji stickers.
+
 ## Illustrative stock (Pexels licence – <https://www.pexels.com/license/>; free commercial use, no attribution required; not presented as Havefix's work, see the footer notice)
 
 | Local name | Source URL | Description | Usage |
 |---|---|---|---|
-| `kiillotus-konepaa` | <https://www.pexels.com/photo/5233259/> | Polishing a black bonnet | Kiillotus page, service lists |
-| `vesihelmet` | <https://www.pexels.com/photo/6873177/> | Water beading on white paint | Kiillotus detail, Pinnoitteet page |
-| `istuin-puhdistus` | <https://www.pexels.com/photo/5233285/> | Extractor nozzle on a fabric seat | Puhdistus page |
-| `kojelauta` | <https://www.pexels.com/photo/4218867/> | Wiping a dashboard | Puhdistus detail |
+| `vesihelmet` | <https://www.pexels.com/photo/6873177/> | Water beading on white paint | Kiillotus detail |
 | `kiillotus-kone` | <https://www.pexels.com/photo/6870296/> | Rotary polisher on dark paint, hands only | Kiveniskut page |
-| `teippaus` | <https://www.pexels.com/photo/10126663/> | Gloved hands laying film on a bonnet | Mainosteippaus page |
-| `teippaus-halli` | <https://www.pexels.com/photo/10126665/> | Film work in a workshop | Mainosteippaus detail |
 | `moottoripyora` | <https://www.pexels.com/photo/4513031/> | Wiping a motorcycle tank | Pinnoitteet and Moottoripyörät detail |
-| `vene` | <https://www.pexels.com/photo/14367424/> | Small outboard boat on open water | Moottoripyörät ja veneet page |
+
+Six earlier stock photos (polishing, seat cleaning, dashboard, two film photos, boat) were
+replaced by Havefix's own Facebook photos on 3.12.2026 and removed from the site.
 
 None of the stock photos shows a competitor's branding or a readable number plate.
 

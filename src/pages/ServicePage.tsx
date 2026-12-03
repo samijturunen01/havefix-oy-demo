@@ -2,7 +2,7 @@ import { ArrowRight, Check, Info } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { Link } from 'react-router'
 import { Diamond } from '../components/Diamond'
-import { ClosingCta, FaqList, PageHeader } from '../components/sections'
+import { ClosingCta, FaqList, PageHeader, ServicePrices } from '../components/sections'
 import { CallLink, Eyebrow, QuoteLink, SectionTitle } from '../components/ui'
 import { ResponsiveImage } from '../core/media/ResponsiveImage'
 import { company } from '../data/company'
@@ -135,7 +135,12 @@ function ServicePage({ service: s }: { service: Service }) {
                 )}
               </div>
             )}
-            <div className={`bg-ink p-7 text-white md:p-9 ${s.note ? 'mt-4' : ''}`}>
+            {s.prices && (
+              <div className={s.note ? 'mt-4' : ''}>
+                <ServicePrices ids={s.prices} />
+              </div>
+            )}
+            <div className={`bg-ink p-7 text-white md:p-9 ${s.note || s.prices ? 'mt-4' : ''}`}>
               <p className="eyebrow text-steel">Havefix Autofiksaamo</p>
               <p className="mt-3 text-lg">
                 {company.street}, {company.city}

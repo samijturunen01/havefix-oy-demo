@@ -1,11 +1,12 @@
-import { Accessibility, ArrowRight, ArrowUpRight, Clock, MapPin, Navigation, Plus } from 'lucide-react'
+import { Accessibility, ArrowRight, ArrowUpRight, Clock, MapPin, MessageCircle, Navigation, Plus, Tag } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { track } from '../core/analytics'
 import { ClickToLoadEmbed } from '../core/media/ClickToLoadEmbed'
-import { ExternalLink } from '../core/media/links'
-import { ResponsiveImage } from '../core/media/ResponsiveImage'
+import { ctaClick, ExternalLink } from '../core/media/links'
+import { ResponsiveImage, type ImageName } from '../core/media/ResponsiveImage'
 import { company, fi, fullAddress, googleRating, links, reviews } from '../data/company'
+import { euro, priceById, priceList } from '../data/prices'
 import { quoteHref, serviceById, services } from '../data/services'
 import { situations } from '../data/situations'
 import { Diamond } from './Diamond'
@@ -441,5 +442,134 @@ export function MapEmbed() {
       </p>
       <p className="relative mt-5 max-w-sm text-sm text-steel">Kartta ladataan Google Mapsista vasta, kun avaat sen. Silloin Google voi käsitellä tietojasi.</p>
     </ClickToLoadEmbed>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Price list – Havefix's own published starting prices (src/data/prices.ts).                 */
+/* ------------------------------------------------------------------------------------------ */
+
+export function PriceTable({ tone = 'dark' }: { tone?: 'light' | 'dark' }) {
+  const dark = tone === 'dark'
+  return (
+    <div className="grid gap-px overflow-hidden md:grid-cols-3">
+      {priceList.groups.map((g) => (
+        <div key={g.title} className={`${dark ? 'bg-coal' : 'bg-paper'} p-6 md:p-8`} data-reveal>
+          <h3 className="display text-2xl md:text-3xl">{g.title}</h3>
+          <dl className="mt-5">
+            {g.items.map((item) => (
+              <div key={item.id} className={`flex items-baseline justify-between gap-4 border-t py-3 ${dark ? 'border-white/10' : 'border-ink/10'}`}>
+                <dt>
+                  <span className="font-semibold">{item.name}</span>
+                  {item.detail && <span className={`block text-sm ${dark ? 'text-steel' : 'text-muted'}`}>{item.detail}</span>}
+                </dt>
+                <dd className="flex-none text-right tabular-nums">
+                  <span className={`text-sm ${dark ? 'text-steel' : 'text-muted'}`}>alk. </span>
+                  <span className={`font-display text-2xl font-bold ${dark ? 'text-orange' : 'text-orange-deep'}`}>{euro(item.from)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Compact "from" prices for one service page. */
+export function ServicePrices({ ids }: { ids: readonly string[] }) {
+  return (
+    <div className="bg-paper p-7 md:p-9">
+      <p className="flex items-center gap-2.5 font-bold">
+        <Tag aria-hidden="true" className="size-5 text-orange-deep" /> Hinnat alkaen
+      </p>
+      <dl className="mt-4">
+        {ids.map(priceById).map((item) => (
+          <div key={item.id} className="flex items-baseline justify-between gap-4 border-t border-ink/10 py-2.5">
+            <dt>
+              {item.name}
+              {item.detail && <span className="block text-sm text-muted">{item.detail}</span>}
+            </dt>
+            <dd className="flex-none font-display text-xl font-bold text-orange-deep tabular-nums">{euro(item.from)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-sm text-muted">{priceList.vatNote} Tarkka hinta tarjouksella.</p>
+      <Link to="/palvelut#hinnasto" className="link-line mt-4 inline-flex items-center gap-1.5 font-semibold">
+        Koko hinnasto <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Work gallery – Havefix's own photos from its Facebook page (plates blurred).                */
+/* ------------------------------------------------------------------------------------------ */
+
+const WORK: readonly { image: ImageName; alt: string; caption: string }[] = [
+  { image: 'tyo-nissan', alt: 'Kiiltävä musta Nissan-sedan Havefixin pesuhallissa', caption: 'Pesu ja fiksaus' },
+  { image: 'tyo-xc90-istuimet', alt: 'Volvo XC90:n puhdistetut vaaleat nahkaistuimet', caption: 'Sisäpuhdistus ja nahkojen hoito' },
+  { image: 'tyo-camaro', alt: 'Punamusta Chevrolet Camaro Havefixin katoksen alla', caption: 'Klassikot ja harrasteautot' },
+  { image: 'tyo-pakettiauto-sivu', alt: 'Oranssi pakettiauto tummennetuin ikkunoin Havefixin hallissa', caption: 'Teippaukset ja tummennukset' },
+  { image: 'tyo-mercedes-konsoli', alt: 'Puhdistettu Mercedes-Benzin keskikonsoli ja nahkaistuimet', caption: 'Sisätilojen viimeistely' },
+  { image: 'tyo-vene', alt: 'Valkoinen moottorivene perävaunulla Havefixin hallissa', caption: 'Veneiden pesut ja vahaukset' },
+]
+
+export function WorkGallery() {
+  return (
+    <section aria-labelledby="tyot-otsikko" className="relative overflow-hidden bg-ink py-20 text-white md:py-28">
+      <Diamond className="pointer-events-none absolute -top-48 -left-48 size-[34rem] text-white/[0.05]" />
+      <div className="container-x relative">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionTitle
+            id="tyot-otsikko"
+            eyebrow="Töitämme"
+            title="Hallista asiakkaille"
+            lead="Kuvia Havefixin omista töistä – julkaistu fiksaamon Facebook-sivulla. Rekisterikilvet on sumennettu."
+            tone="dark"
+          />
+          <SocialLinks tone="dark" location="work_gallery" />
+        </div>
+        <ul className="mt-12 grid grid-cols-2 gap-3 md:mt-16 md:gap-4 lg:grid-cols-3">
+          {WORK.map((w, i) => (
+            <li key={w.image} data-reveal style={{ transitionDelay: `${(i % 3) * 70}ms` }}>
+              <figure className="group relative aspect-[4/5] overflow-hidden bg-coal md:aspect-[4/3]">
+                <ResponsiveImage
+                  name={w.image}
+                  alt={w.alt}
+                  sizes="(min-width: 1408px) 430px, (min-width: 1024px) 31vw, 46vw"
+                  className="block h-full w-full"
+                  imgClassName="h-full w-full object-cover transition duration-700 ease-[var(--ease-gloss)] group-hover:scale-[1.04]"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/90 to-transparent p-4 pt-12 text-sm font-semibold md:p-5 md:pt-16 md:text-base">
+                  {w.caption}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Social and messaging links (verified on Havefix's Facebook page).                           */
+/* ------------------------------------------------------------------------------------------ */
+
+export function SocialLinks({ tone = 'light', location }: { tone?: 'light' | 'dark'; location: string }) {
+  const cls = `btn ${tone === 'dark' ? 'btn-ghost' : 'btn-outline-dark'} min-h-12 px-4 text-[0.95rem]`
+  return (
+    <div className="flex flex-wrap gap-3">
+      <ExternalLink href={links.whatsapp} className={cls} onClick={ctaClick(location, 'whatsapp')}>
+        <MessageCircle aria-hidden="true" className="size-4.5" /> WhatsApp
+      </ExternalLink>
+      <ExternalLink href={links.facebook} className={cls} onClick={ctaClick(location, 'facebook')}>
+        Facebook
+      </ExternalLink>
+      <ExternalLink href={links.instagram} className={cls} onClick={ctaClick(location, 'instagram')}>
+        Instagram
+      </ExternalLink>
+    </div>
   )
 }
