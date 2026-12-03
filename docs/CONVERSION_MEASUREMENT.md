@@ -56,6 +56,22 @@ There is no previous website, so there is no web baseline. Useful pre-launch bas
 Business Profile insights (calls, direction requests, profile views) for the 3 months before
 launch, and the number of quote enquiries Havefix currently receives by phone each month.
 
+Speed (lab, not real users): `npm run speedtest` (Lighthouse 13.7.0, mobile preset: simulated
+slow 4G, 4× CPU slowdown) on the live demo, 3.12.2026, median of three runs per page after a
+warm-up run. Full output: `docs/SPEED_TEST.md`.
+
+| Page | Performance | LCP | FCP | TBT | CLS | Weight | Accessibility | Best practices | SEO |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | 99 (98–100) | 0.91 s | 0.91 s | 137 ms | 0.000 | 493 KB | 100 | 100 | 63 (noindex) |
+| `/palvelut` | 100 (99–100) | 0.90 s | 0.90 s | 44 ms | 0.000 | 492 KB | 100 | 100 | 63 (noindex) |
+| `/palvelut/kiillotus-ja-vahaus` | 100 (98–100) | 1.75 s | 0.92 s | 63 ms | 0.000 | 324 KB | 100 | 100 | 63 (noindex) |
+| `/yritys` | 99 (99–100) | 0.91 s | 0.91 s | 99 ms | 0.000 | 373 KB | 100 | 100 | 63 (noindex) |
+| `/usein-kysyttya` | 99 (99–100) | 1.53 s | 1.53 s | 76 ms | 0.000 | 251 KB | 100 | 100 | 63 (noindex) |
+| `/yhteystiedot` | 100 (99–100) | 0.91 s | 0.91 s | 56 ms | 0.000 | 250 KB | 100 | 100 | 63 (noindex) |
+
+All pages meet the Prompt.md targets. SEO scores 63 only because the demo is `noindex` on purpose.
+Field data (Core Web Vitals of real visitors) exists only after the production launch.
+
 ## Future optimisation opportunities
 
 - Hero headline and CTA wording ("Pyydä tarjous" vs. "Kysy hinta").

@@ -61,6 +61,8 @@ Phase 13–14 – deployment and handover.
   (`/tietosuojaseloste`, linked from every footer), 404.
 - Starter 2.0 changes ported (2026-12-03): invisible Cloudflare Turnstile instead of reCAPTCHA v3,
   the generated privacy notice (`src/core/privacy`), `npm run turnstile` (Cloudflare API).
+- Speed test (starter 2.1 `npm run speedtest`): Lighthouse on the live demo, results in
+  `docs/SPEED_TEST.md`, baseline in `docs/CONVERSION_MEASUREMENT.md`, quoted in the customer report.
 - Layout: sticky header, mobile menu, footer with the demo notice, mobile action bar, scroll
   reveals.
 - Customer tests in `tests/site/havefix.spec.ts`; all docs written.
